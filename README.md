@@ -1,0 +1,154 @@
+# Pharmacy claims analytics
+
+Reads pharmacies, claim events and revert events, cleans them, and produces:
+
+| Goal | Output file |
+|---|---|
+| 2. Metrics per `npi` × `ndc` | `metrics_by_npi_ndc.json` |
+| 3. Top 2 cheapest chains per drug | `top_chains_by_ndc.json` |
+| 4. Most common quantities per drug | `most_prescribed_quantity_by_ndc.json` |
+| Data quality summary | `data_quality_report.json` |
+| Every rejected record, with a reason | `rejected_records.jsonl` |
+
+Pure Python 3.11+, **standard library only** (no pandas, Spark, etc.) for
+all four goals. `pytest` is only needed to run the tests.
+
+## Run it
+
+```bash
+python -m claims_analytics \
+    --pharmacies data/pharmacies \
+    --claims data/claims \
+    --reverts data/reverts \
+    --output-dir output
+```
+
+Each of `--pharmacies`, `--claims` and `--reverts` takes **one or more
+directories**. All `*.json` files are read (and `*.csv` for pharmacies).
+
+Options:
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--output-dir` | `output` | where results go |
+| `--workers` | CPU count | processes used to parse files in parallel |
+| `--avg-method` | `claim` | `claim` = mean of per-claim unit prices; `quantity` = Σprice / Σquantity |
+| `--top-chains` | `2` | chains per drug (goal 3) |
+| `--top-quantities` | `5` | quantities per drug (goal 4) |
+
+## Tests
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+Tests cover the validation rules, revert matching, hand-calculated metrics,
+tie-breaking, rounding, an end-to-end CLI run over corrupt and
+non-conforming files, and a cross-check of the real data against a
+separate, naive recalculation.
+
+## Design
+
+```
+claims_analytics/
+  validation.py    raw record -> typed record, or a rejection reason (pure functions)
+  readers.py       find files, parse + validate each file (in parallel processes)
+  pipeline.py      goal 1: pharmacy filter, de-duplication, revert matching
+  aggregations.py  goals 2, 3, 4
+  cli.py           arguments, orchestration, writing output
+```
+
+- **Validate at the edge.** Every record becomes either a typed object or a
+  reason. Nothing downstream needs to handle bad data.
+- **Never fail the run on bad data.** A bad record goes to the reject log, and
+  an unreadable file is listed in the quality report and skipped. A missing
+  input directory is a usage error, so the run stops right away.
+- **Exact arithmetic.** Prices and quantities are `Decimal`, built from the
+  float's shortest representation, so `0.1` stays `0.1`. Values are rounded
+  half-up to 2 places only when written out.
+- **Order-independent.** All claims are loaded before any revert is applied,
+  so a revert that arrives before its claim still matches. Files are read
+  in sorted order, so "first record wins" rules give the same result every run.
+- **Parallelism.** Parsing and validating JSON is the CPU-heavy part, and each
+  file is independent, so files are spread over a process pool (10 cores →
+  `--workers 10`). The joins and aggregations need all the data together
+  and run in a single pass in the main process.
+
+## Assumptions
+
+These are decisions where the exercise is unclear. Each is isolated in code
+so it is easy to change.
+
+**Validation (`validation.py`)**
+- Required fields must be present and non-null. Extra fields are ignored.
+- `id`/`claim_id` must be UUIDs, as the schema says.
+- `npi`, `ndc` and `chain` must be non-empty **strings**. A numeric NPI or
+  NDC has already lost its leading zeros (e.g. `0987654321`), so it is
+  rejected rather than guessed at. Pharmacies are read as text for the same reason.
+- `quantity` must be a finite number **> 0**. **Fractional values such as
+  `8.5` are accepted.** The schema says integer, but ~11% of the data
+  and the goal 4 example output use `8.5`. `10` and `10.0` are treated as
+  the same quantity.
+- `price` must be a finite number ≥ 0.
+- Booleans are rejected, and so are numeric strings (`"15"`).
+- Timestamps must be ISO 8601.
+
+**Goal 1 (`pipeline.py`)**
+- "Only events from the Pharmacy dataset": claims whose `npi` isn't in the
+  pharmacy files are dropped, and reverts of those claims are dropped too.
+- Duplicate claim id: the first one wins. If an NPI is listed twice with
+  different chains, the first wins and the conflict is reported.
+- Reverts are de-duplicated by revert `id`. A claim reverted more than once
+  counts as reverted once.
+- A revert with an earlier timestamp than its claim is still applied, and is
+  counted in the quality report.
+
+**Goals 2–4 (`aggregations.py`)**
+- `fills` = all valid claims. `reverted` = how many of them were reverted.
+  `avg_price` and `total_price` use **only non-reverted claims**, because a
+  revert invalidates the claim.
+- `avg_price` is the average **unit** price (`price / quantity`), the mean
+  over claims by default. If every fill for a pair was reverted,
+  `avg_price` is `null` and `total_price` is `0`.
+- Goal 3 ranks chains by average unit price, lowest first, using non-reverted
+  claims. Ties are broken by chain name. A drug sold by only one chain lists only that chain.
+- Goal 4 lists the 5 most frequent quantities, highest count first, with ties
+  broken by smaller quantity. **Reverted claims are included**, because the drug
+  was still prescribed in that quantity.
+
+## What the provided data contains
+
+From `data_quality_report.json`:
+
+- 17 pharmacies in 3 chains.
+- 27,076 claims:
+  - 3 rejected: 2 have no `quantity`, 1 has `quantity: 0`.
+  - 4,085 dropped because their NPIs aren't in the pharmacy file.
+  - 22,988 kept, of which 260 were reverted.
+- 308 reverts:
+  - 3 are exact duplicate ids with different timestamps.
+  - 45 point to claims from unknown pharmacies.
+  - 1 is stamped before its claim.
+- Unit price is constant within each (npi, ndc), so both `--avg-method`
+  options give identical goal 2 results. In goal 3 the averages differ
+  (each chain has several pharmacies), but the chain ranking is the same
+  for every drug in this data.
+
+## Scaling further
+
+The current version keeps the cleaned claims in memory (about 23k here).
+For much larger inputs, the next steps would be:
+- each worker returns **partial aggregates** (sums and counts by key) plus a
+  `claim_id → key` index, instead of whole records;
+- the main process merges the partial aggregates, then adjusts them for reverts;
+- a streaming JSON parser (e.g. `ijson`) for files larger than memory.
+
+The structure doesn't change: validate → filter → join reverts → aggregate.
+
+## Open questions for the team
+
+1. Should `fills`, `avg_price` and `total_price` include reverted claims?
+2. Should average unit price be the mean per claim, or Σprice / Σquantity?
+3. Are fractional quantities valid (the schema says integer)?
+4. Goal 4: how many quantities should be listed, and should reverted claims count?
