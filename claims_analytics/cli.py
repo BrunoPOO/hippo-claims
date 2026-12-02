@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from . import readers
-from .aggregations import AVG_METHODS, metrics_by_npi_ndc, most_prescribed_quantities, top_chains_by_ndc
+from .aggregations import AVG_METHODS, additional_metrics, metrics_by_npi_ndc, most_prescribed_quantities, top_chains_by_ndc
 from .pipeline import Dataset, build_dataset
 
 log = logging.getLogger("claims_analytics")
@@ -23,6 +23,7 @@ OUTPUT_FILES = {
     "metrics": "metrics_by_npi_ndc.json",
     "top_chains": "top_chains_by_ndc.json",
     "quantities": "most_prescribed_quantity_by_ndc.json",
+    "additional": "additional_metrics.json",
     "quality": "data_quality_report.json",
     "rejects": "rejected_records.jsonl",
 }
@@ -79,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     write_json(out / OUTPUT_FILES["metrics"], metrics_by_npi_ndc(ds, args.avg_method))
     write_json(out / OUTPUT_FILES["top_chains"], top_chains_by_ndc(ds, args.top_chains, args.avg_method))
     write_json(out / OUTPUT_FILES["quantities"], most_prescribed_quantities(ds, args.top_quantities))
+    write_json(out / OUTPUT_FILES["additional"], additional_metrics(ds, args.avg_method))
     write_json(out / OUTPUT_FILES["quality"], ds.quality)
     write_rejects(out / OUTPUT_FILES["rejects"], ds)
 

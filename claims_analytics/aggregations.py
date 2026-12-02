@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
+from statistics import median
 
 from .pipeline import Dataset
 
@@ -132,3 +133,82 @@ def most_prescribed_quantities(ds: Dataset, top_n: int = 5) -> list[dict]:
             }
         )
     return out
+
+
+# ---------- additional metrics (not required by the exercise) ----------
+
+def _revert_rate(fills: int, reverted: int) -> float:
+    return round(reverted / fills, 4) if fills else 0.0
+
+
+def additional_metrics(ds: Dataset, avg_method: str = "claim") -> dict:
+    """Extra metrics aimed at the brief's goal of spotting opportunities and
+    pharmacies that perform poorly. Kept in a separate output so the
+    required files keep exactly the requested format.
+
+    - revert rate per pharmacy and per chain: a high rate may mean patients
+      walk away at the counter (e.g. because of the price);
+    - price spread per drug: cheapest vs most expensive pharmacy;
+    - revert delay: hours between a claim and its (first) revert.
+    """
+    fills: Counter = Counter()
+    reverted: Counter = Counter()
+    prices: dict[str, dict[str, _PriceAcc]] = defaultdict(lambda: defaultdict(_PriceAcc))
+    for c in ds.claims:
+        fills[c.npi] += 1
+        if ds.is_reverted(c):
+            reverted[c.npi] += 1
+        else:
+            prices[c.ndc][c.npi].add(c.price, c.quantity)
+
+    by_pharmacy = [
+        {"npi": npi, "chain": ds.chains[npi], "fills": fills[npi], "reverted": reverted[npi],
+         "revert_rate": _revert_rate(fills[npi], reverted[npi])}
+        for npi in sorted(fills)
+    ]
+
+    chain_fills: Counter = Counter()
+    chain_reverted: Counter = Counter()
+    for row in by_pharmacy:
+        chain_fills[row["chain"]] += row["fills"]
+        chain_reverted[row["chain"]] += row["reverted"]
+    by_chain = [
+        {"chain": ch, "fills": chain_fills[ch], "reverted": chain_reverted[ch],
+         "revert_rate": _revert_rate(chain_fills[ch], chain_reverted[ch])}
+        for ch in sorted(chain_fills)
+    ]
+
+    spread = []
+    for ndc in sorted(prices):
+        avgs = [(a.avg_unit_price(avg_method), npi) for npi, a in prices[ndc].items()]
+        # ties on price go to the lowest npi, for both ends
+        low, low_npi = min(avgs, key=lambda x: (x[0], x[1]))
+        high, high_npi = min(avgs, key=lambda x: (-x[0], x[1]))
+        spread.append({
+            "ndc": ndc,
+            "pharmacies": len(avgs),
+            "cheapest": {"npi": low_npi, "chain": ds.chains[low_npi], "avg_price": to_money(low)},
+            "most_expensive": {"npi": high_npi, "chain": ds.chains[high_npi], "avg_price": to_money(high)},
+            # how many times more the most expensive pharmacy charges per unit
+            "spread_ratio": float(round(high / low, 1)) if low else None,
+        })
+
+    claim_times = {c.id: c.timestamp for c in ds.claims}
+    delays = sorted(
+        (t - claim_times[cid]).total_seconds() / 3600 for cid, t in ds.revert_times.items()
+    )
+    latency = {"reverts": len(delays)}
+    if delays:
+        latency |= {
+            "min_hours": round(delays[0], 1),
+            "median_hours": round(median(delays), 1),
+            "max_hours": round(delays[-1], 1),
+            "negative": sum(1 for d in delays if d < 0),
+        }
+
+    return {
+        "revert_rate_by_pharmacy": by_pharmacy,
+        "revert_rate_by_chain": by_chain,
+        "price_spread_by_ndc": spread,
+        "revert_delay": latency,
+    }

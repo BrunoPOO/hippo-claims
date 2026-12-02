@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from .models import Claim, Rejection
 from .readers import FileResult
@@ -26,6 +27,7 @@ class Dataset:
     claims: list[Claim]  # valid claims from known pharmacies
     reverted: set[str]  # ids of claims in `claims` that were reverted
     rejections: list[Rejection] = field(default_factory=list)
+    revert_times: dict[str, datetime] = field(default_factory=dict)  # claim id -> first applied revert
     quality: dict = field(default_factory=dict)
 
     def is_reverted(self, claim: Claim) -> bool:
@@ -70,6 +72,7 @@ def build_dataset(
     # 3. Reverts
     seen_reverts: set[str] = set()
     reverted: set[str] = set()
+    revert_times: dict[str, datetime] = {}
     duplicate_reverts = 0
     reverts_for_filtered_claims = 0
     orphan_reverts = 0
@@ -92,6 +95,8 @@ def build_dataset(
                 reverts_before_claim += 1
             if r.claim_id in reverted:
                 repeat_reverts_same_claim += 1
+            else:
+                revert_times[r.claim_id] = r.timestamp
             reverted.add(r.claim_id)
 
     all_files = pharmacy_files + claim_files + revert_files
@@ -122,4 +127,11 @@ def build_dataset(
         },
     }
     rejections = [r for f in all_files for r in f.rejections]
-    return Dataset(chains, list(claims.values()), reverted, rejections, quality)
+    return Dataset(
+        chains=chains,
+        claims=list(claims.values()),
+        reverted=reverted,
+        rejections=rejections,
+        quality=quality,
+        revert_times=revert_times,
+    )

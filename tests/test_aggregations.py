@@ -2,6 +2,7 @@
 import pytest
 
 from claims_analytics.aggregations import (
+    additional_metrics,
     metrics_by_npi_ndc,
     most_prescribed_quantities,
     to_money,
@@ -119,3 +120,56 @@ def test_most_prescribed_includes_reverted_and_handles_few_values():
     c = raw_claim(npi=A, quantity=90)
     ds = build_dataset(PH, claims(c), reverts(raw_revert(c["id"])))
     assert most_prescribed_quantities(ds)[0]["most_prescribed_quantity"] == [90.0]
+
+
+# ---------- additional metrics ----------
+
+def test_revert_rate_by_pharmacy_and_chain():
+    gone = raw_claim(npi=B)
+    rows = [raw_claim(npi=A), raw_claim(npi=B), gone, raw_claim(npi=C)]
+    ds = build_dataset(PH, claims(*rows), reverts(raw_revert(gone["id"])))
+    extra = additional_metrics(ds)
+    assert extra["revert_rate_by_pharmacy"] == [
+        {"npi": A, "chain": "health", "fills": 1, "reverted": 0, "revert_rate": 0.0},
+        {"npi": B, "chain": "saint", "fills": 2, "reverted": 1, "revert_rate": 0.5},
+        {"npi": C, "chain": "saint", "fills": 1, "reverted": 0, "revert_rate": 0.0},
+    ]
+    assert extra["revert_rate_by_chain"] == [
+        {"chain": "health", "fills": 1, "reverted": 0, "revert_rate": 0.0},
+        {"chain": "saint", "fills": 3, "reverted": 1, "revert_rate": 0.3333},
+    ]
+
+
+def test_price_spread_ignores_reverted_and_breaks_ties_by_npi():
+    gone = raw_claim(npi=A, quantity=1, price=0.01)  # would be cheapest, but reverted
+    rows = [raw_claim(npi=A, quantity=1, price=2.0), raw_claim(npi=B, quantity=1, price=2.0),
+            raw_claim(npi=C, quantity=2, price=20.0), gone]
+    ds = build_dataset(PH, claims(*rows), reverts(raw_revert(gone["id"])))
+    [s] = additional_metrics(ds)["price_spread_by_ndc"]
+    assert s == {
+        "ndc": DRUG, "pharmacies": 3,
+        "cheapest": {"npi": A, "chain": "health", "avg_price": 2.0},  # A and B tie -> lowest npi
+        "most_expensive": {"npi": C, "chain": "saint", "avg_price": 10.0},
+        "spread_ratio": 5.0,
+    }
+
+
+def test_revert_delay_uses_first_revert_and_counts_negative():
+    c1 = raw_claim(npi=A, timestamp="2024-01-01T00:00:00")
+    c2 = raw_claim(npi=A, timestamp="2024-01-01T00:00:00")
+    c3 = raw_claim(npi=A, timestamp="2024-01-02T00:00:00")
+    rv = reverts(
+        raw_revert(c1["id"], timestamp="2024-01-01T02:00:00"),   # +2h
+        raw_revert(c1["id"], timestamp="2024-03-01T00:00:00"),   # repeat: ignored
+        raw_revert(c2["id"], timestamp="2024-01-01T06:00:00"),   # +6h
+        raw_revert(c3["id"], timestamp="2024-01-01T00:00:00"),   # -24h
+    )
+    ds = build_dataset(PH, claims(c1, c2, c3), rv)
+    assert additional_metrics(ds)["revert_delay"] == {
+        "reverts": 3, "min_hours": -24.0, "median_hours": 2.0, "max_hours": 6.0, "negative": 1,
+    }
+
+
+def test_additional_metrics_with_no_reverts():
+    ds = build_dataset(PH, claims(raw_claim(npi=A)), [])
+    assert additional_metrics(ds)["revert_delay"] == {"reverts": 0}

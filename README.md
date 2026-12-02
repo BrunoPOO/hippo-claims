@@ -7,6 +7,7 @@ Reads pharmacies, claim events and revert events, cleans them, and produces:
 | 2. Metrics per `npi` × `ndc` | `metrics_by_npi_ndc.json` |
 | 3. Top 2 cheapest chains per drug | `top_chains_by_ndc.json` |
 | 4. Most common quantities per drug | `most_prescribed_quantity_by_ndc.json` |
+| Extra metrics (not required, see below) | `additional_metrics.json` |
 | Data quality summary | `data_quality_report.json` |
 | Every rejected record, with a reason | `rejected_records.jsonl` |
 
@@ -117,23 +118,66 @@ so it is easy to change.
   broken by smaller quantity. **Reverted claims are included**, because the drug
   was still prescribed in that quantity.
 
-## What the provided data contains
+## Additional metrics
 
-From `data_quality_report.json`:
+The exercise doesn't require these. They support its stated aim, to "spot
+new opportunities or pharmacies that are performing poorly". They go in a
+separate file so the required outputs keep exactly the requested format.
+Like the goals, they use valid claims from known pharmacies only.
+
+| Metric | What it is | Why it is useful |
+|---|---|---|
+| `revert_rate_by_pharmacy` / `revert_rate_by_chain` | reverted ÷ fills | Patients who leave without the drug may have found the price too high |
+| `price_spread_by_ndc` | Cheapest and most expensive pharmacy for each drug (non-reverted claims), and how many times more the most expensive one charges | Shows where switching pharmacy saves the most |
+| `revert_delay` | Hours from a claim to its first revert: min, median, max, and how many are negative | Checks the revert stream for sensible timing |
+
+## Data findings
+
+**Handled by the pipeline** (counts from `data_quality_report.json`):
 
 - 17 pharmacies in 3 chains.
 - 27,076 claims:
   - 3 rejected: 2 have no `quantity`, 1 has `quantity: 0`.
-  - 4,085 dropped because their NPIs aren't in the pharmacy file.
+  - 4,085 dropped because their 3 NPIs (`2345678901`, `6789012345`,
+    `0000000000`) aren't in the pharmacy file.
   - 22,988 kept, of which 260 were reverted.
 - 308 reverts:
-  - 3 are exact duplicate ids with different timestamps.
+  - 3 are repeated revert ids. Each copy has a different timestamp, and
+    one copy is stamped about 4 months before its claim.
   - 45 point to claims from unknown pharmacies.
-  - 1 is stamped before its claim.
-- Unit price is constant within each (npi, ndc), so both `--avg-method`
-  options give identical goal 2 results. In goal 3 the averages differ
-  (each chain has several pharmacies), but the chain ranking is the same
-  for every drug in this data.
+  - 0 point to claims that don't exist.
+
+**Other things worth knowing** (the pipeline doesn't change them, but they
+affect how far the results can be trusted):
+
+1. **The 3 rejected claims look planted.** They share the same NPI
+   (`3333333333`), the same timestamp to the second, and the same price
+   (159,228.0), across different drugs.
+2. **Timestamps only fall on days 1–3 of each month.** 76% of claims are on
+   day 1, and none come after day 3, from January to May 2024. Any analysis
+   over time would be meaningless.
+3. **Whether a quantity is written as an integer or a decimal depends on
+   its value.** 1, 2, 15 and 45 always appear as integers; 10.0, 30.0,
+   90.0, 180.0 and 8.5 always appear as decimals. The schema says integer.
+   This looks like a side effect of how the data was generated, and is why
+   10 and 10.0 must be treated as the same value.
+4. **Prices aren't realistic.** Each pharmacy charges one fixed unit price
+   per drug, chosen from the same 8 values (0.30 to 884.60) for all 10
+   drugs. For every drug, the most expensive pharmacy charges about
+   **2,950 times** more than the cheapest (`price_spread_by_ndc`).
+5. **Reverts barely depend on price.** The revert rate is about 1.1% for
+   every chain and 0.9–1.6% per pharmacy. It is 1.06% for fills under 3 per
+   unit and 1.24% for fills over 600 per unit. Reverts seem to be random,
+   so the revert rate can't reveal price sensitivity in this data.
+6. **Revert delays vary widely.** The median is 3 hours, but the longest is
+   about 120 days and one revert is stamped before its claim.
+7. **`0000000000` and sequential NPIs such as `1234567890` look like
+   placeholders**, not real pharmacy identifiers.
+
+Because unit price is constant within each (npi, ndc), both `--avg-method`
+options give identical goal 2 results. In goal 3 the averages differ
+(each chain has several pharmacies), but the chain ranking is the same for
+every drug in this data.
 
 ## Scaling further
 

@@ -48,6 +48,7 @@ def test_end_to_end_with_bad_files(tmp_path, workers):
     assert q["reverts"]["rejected"] == {"invalid_timestamp": 1}
     rejects = (out / OUTPUT_FILES["rejects"]).read_text(encoding="utf-8").splitlines()
     assert len(rejects) == 2
+    assert (out / OUTPUT_FILES["additional"]).is_file()
 
 
 def test_missing_input_directory_fails_fast(tmp_path):
