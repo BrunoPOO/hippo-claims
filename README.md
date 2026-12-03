@@ -108,6 +108,13 @@ so it is easy to change.
 - Booleans are rejected, and so are numeric strings (`"15"`).
 - Timestamps must be ISO 8601.
 
+**Pharmacy key**
+- The exercise's schema names the pharmacy key `id`, but the provided CSV
+  header is `chain,npi`, and claims join on `npi`. Both column names are
+  accepted as the pharmacy's NPI; if a row has both, `npi` wins. Without
+  this, a file written literally to the spec would match no claims, and every
+  output would come out empty.
+
 **Goal 1 (`pipeline.py`)**
 - "Only events from the Pharmacy dataset": claims whose `npi` isn't in the
   pharmacy files are dropped, and reverts of those claims are dropped too.

@@ -87,3 +87,16 @@ def test_provided_data_invariants(tmp_path):
         assert m["total_price"] == float(total[(m["npi"], m["ndc"])].quantize(Decimal("0.01")))
     assert quality["claims"]["rejected"] == {"missing_quantity": 2, "non_positive_quantity": 1}
     assert quality["reverts"]["duplicate_ids"] == 3
+
+
+def test_pharmacy_json_using_spec_field_id(tmp_path):
+    """A pharmacy file written literally to the spec (`id`, not `npi`) still joins to claims."""
+    c = raw_claim(npi="0987654321", quantity=10, price=13.0)
+    _write(tmp_path / "ph" / "p.json", [{"id": "0987654321", "chain": "saint"}])
+    _write(tmp_path / "cl" / "a.json", [c])
+    _write(tmp_path / "rv" / "r.json", [])
+    out = tmp_path / "out"
+    main(["--pharmacies", str(tmp_path / "ph"), "--claims", str(tmp_path / "cl"),
+          "--reverts", str(tmp_path / "rv"), "--output-dir", str(out), "--workers", "1"])
+    assert _read(out, "metrics")[0]["fills"] == 1
+    assert _read(out, "top_chains")[0]["chain"][0]["name"] == "saint"

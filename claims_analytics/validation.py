@@ -114,8 +114,13 @@ def validate_revert(raw: Any) -> Revert | str:
 
 
 def validate_pharmacy(raw: Any) -> Pharmacy | str:
+    """The exercise's schema names the pharmacy key `id`; the provided CSV
+    header calls it `npi`, which is what claims join on. Both are accepted,
+    and `npi` wins if a row has both."""
     if not isinstance(raw, dict):
         return "not_an_object"
+    if raw.get("npi") is None and raw.get("id") is not None:
+        raw = {**raw, "npi": raw["id"]}
     if reason := _missing(raw, PHARMACY_FIELDS):
         return reason
     if not _is_nonempty_str(raw["npi"]):

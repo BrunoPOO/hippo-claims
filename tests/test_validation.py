@@ -82,3 +82,18 @@ def test_pharmacy_validation_keeps_leading_zeros_and_strips_whitespace():
     assert (p.npi, p.chain) == ("0987654321", "saint")
     assert validate_pharmacy({"npi": "", "chain": "saint"}) == "invalid_npi"
     assert validate_pharmacy({"npi": "1", "chain": None}) == "missing_chain"
+
+
+def test_pharmacy_accepts_spec_field_id_as_npi():
+    # the exercise's schema says `id`; the provided CSV says `npi`
+    p = validate_pharmacy({"id": "0987654321", "chain": "saint"})
+    assert (p.npi, p.chain) == ("0987654321", "saint")
+
+
+def test_pharmacy_npi_wins_over_id():
+    p = validate_pharmacy({"npi": "1111111111", "id": "2222222222", "chain": "health"})
+    assert p.npi == "1111111111"
+
+
+def test_pharmacy_with_neither_npi_nor_id_is_rejected():
+    assert validate_pharmacy({"chain": "health"}) == "missing_npi"
