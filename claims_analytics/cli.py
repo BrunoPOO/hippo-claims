@@ -16,6 +16,7 @@ from pathlib import Path
 from . import readers
 from .aggregations import AVG_METHODS, additional_metrics, metrics_by_npi_ndc, most_prescribed_quantities, top_chains_by_ndc
 from .pipeline import Dataset, build_dataset
+from .report import render_report
 
 log = logging.getLogger("claims_analytics")
 
@@ -26,6 +27,7 @@ OUTPUT_FILES = {
     "additional": "additional_metrics.json",
     "quality": "data_quality_report.json",
     "rejects": "rejected_records.jsonl",
+    "report": "report.html",
 }
 
 
@@ -77,12 +79,26 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    write_json(out / OUTPUT_FILES["metrics"], metrics_by_npi_ndc(ds, args.avg_method))
-    write_json(out / OUTPUT_FILES["top_chains"], top_chains_by_ndc(ds, args.top_chains, args.avg_method))
-    write_json(out / OUTPUT_FILES["quantities"], most_prescribed_quantities(ds, args.top_quantities))
-    write_json(out / OUTPUT_FILES["additional"], additional_metrics(ds, args.avg_method))
+    metrics = metrics_by_npi_ndc(ds, args.avg_method)
+    top_chains = top_chains_by_ndc(ds, args.top_chains, args.avg_method)
+    quantities = most_prescribed_quantities(ds, args.top_quantities)
+    additional = additional_metrics(ds, args.avg_method)
+
+    write_json(out / OUTPUT_FILES["metrics"], metrics)
+    write_json(out / OUTPUT_FILES["top_chains"], top_chains)
+    write_json(out / OUTPUT_FILES["quantities"], quantities)
+    write_json(out / OUTPUT_FILES["additional"], additional)
     write_json(out / OUTPUT_FILES["quality"], ds.quality)
     write_rejects(out / OUTPUT_FILES["rejects"], ds)
+
+    run_info = {
+        "pharmacies": args.pharmacies,
+        "claims": args.claims,
+        "reverts": args.reverts,
+        "average unit price method": args.avg_method,
+    }
+    html = render_report(metrics, top_chains, quantities, additional, ds.quality, ds.chains, run_info)
+    (out / OUTPUT_FILES["report"]).write_text(html, encoding="utf-8")
 
     q = ds.quality
     log.info(
@@ -93,4 +109,5 @@ def main(argv: list[str] | None = None) -> int:
         q["claims"]["filtered_unknown_pharmacy"],
     )
     log.info("wrote results to %s in %.2fs", out.resolve(), time.perf_counter() - start)
+    log.info("open the report: %s", (out / OUTPUT_FILES["report"]).resolve())
     return 0

@@ -49,6 +49,7 @@ def test_end_to_end_with_bad_files(tmp_path, workers):
     rejects = (out / OUTPUT_FILES["rejects"]).read_text(encoding="utf-8").splitlines()
     assert len(rejects) == 2
     assert (out / OUTPUT_FILES["additional"]).is_file()
+    assert "Pharmacy claims report" in (out / OUTPUT_FILES["report"]).read_text(encoding="utf-8")
 
 
 def test_missing_input_directory_fails_fast(tmp_path):

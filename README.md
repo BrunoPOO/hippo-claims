@@ -10,6 +10,7 @@ Reads pharmacies, claim events and revert events, cleans them, and produces:
 | Extra metrics (not required, see below) | `additional_metrics.json` |
 | Data quality summary | `data_quality_report.json` |
 | Every rejected record, with a reason | `rejected_records.jsonl` |
+| **Everything above as one readable page** | **`report.html`** |
 
 Pure Python 3.11+, **standard library only** (no pandas, Spark, etc.) for
 all four goals. `pytest` is only needed to run the tests.
@@ -26,6 +27,17 @@ python -m claims_analytics \
 
 Each of `--pharmacies`, `--claims` and `--reverts` takes **one or more
 directories**. All `*.json` files are read (and `*.csv` for pharmacies).
+
+Then open **`output/report.html`** in any browser. It is a single,
+self-contained file with no scripts or external resources, so it works offline
+and can be attached to an email. It is rebuilt on every run from the same
+results as the JSON files, so the two always match. It contains:
+- headline numbers;
+- a data-quality breakdown of what was dropped and why;
+- a heatmap of average unit price for every pharmacy × drug (Goal 2), plus
+  the full table;
+- tables for Goals 3 and 4;
+- the additional metrics, including a revert-rate bar chart per pharmacy.
 
 Options:
 
@@ -56,7 +68,8 @@ claims_analytics/
   validation.py    raw record -> typed record, or a rejection reason (pure functions)
   readers.py       find files, parse + validate each file (in parallel processes)
   pipeline.py      goal 1: pharmacy filter, de-duplication, revert matching
-  aggregations.py  goals 2, 3, 4
+  aggregations.py  goals 2, 3, 4 and the additional metrics
+  report.py        the HTML report (plain HTML/CSS, no dependencies)
   cli.py           arguments, orchestration, writing output
 ```
 
