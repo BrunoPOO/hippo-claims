@@ -1,5 +1,7 @@
 # Pharmacy claims analytics
 
+[![tests](https://github.com/BrunoPOO/hippo-claims/actions/workflows/tests.yml/badge.svg)](https://github.com/BrunoPOO/hippo-claims/actions/workflows/tests.yml)
+
 Reads pharmacies, claim events and revert events, cleans them, and produces:
 
 | Goal | Output file |
@@ -71,6 +73,13 @@ Tests cover the validation rules, revert matching, hand-calculated metrics,
 tie-breaking, rounding, an end-to-end CLI run over corrupt and
 non-conforming files, and a cross-check of the real data against a
 separate, naive recalculation.
+
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml))
+runs on every push, on Linux with Python 3.11, 3.12 and 3.13. Each run:
+- installs the package;
+- runs the tests;
+- runs the README command on the provided data;
+- checks that `sample_output/` still matches a fresh run.
 
 ## Design
 

@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: pip install ".[dev]"
+
+      - name: Unit and end-to-end tests
+        run: python -m pytest -v
+
+      - name: Run on the provided data (README command)
+        run: |
+          python -m claims_analytics \
+            --pharmacies data/pharmacies \
+            --claims data/claims \
+            --reverts data/reverts \
+            --output-dir output
+
+      - name: Committed sample_output is up to date
+        # report.html is skipped: it contains the time it was generated
+        run: |
+          for f in sample_output/*.json sample_output/*.jsonl; do
+            diff -u "$f" "output/$(basename "$f")"
+          done
