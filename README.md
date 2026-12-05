@@ -220,10 +220,3 @@ For much larger inputs, the next steps would be:
 - a streaming JSON parser (e.g. `ijson`) for files larger than memory.
 
 The structure doesn't change: validate → filter → join reverts → aggregate.
-
-## Open questions for the team
-
-1. Should `fills`, `avg_price` and `total_price` include reverted claims?
-2. Should average unit price be the mean per claim, or Σprice / Σquantity?
-3. Are fractional quantities valid (the schema says integer)?
-4. Goal 4: how many quantities should be listed, and should reverted claims count?
