@@ -173,7 +173,8 @@ Like the goals, they use valid claims from known pharmacies only.
 
 ## Data findings
 
-**Handled by the pipeline** (counts from `data_quality_report.json`):
+What the pipeline found in the provided data and how it handled it (counts
+from `data_quality_report.json`):
 
 - 17 pharmacies in 3 chains.
 - 27,076 claims:
@@ -186,33 +187,9 @@ Like the goals, they use valid claims from known pharmacies only.
     one copy is stamped about 4 months before its claim.
   - 45 point to claims from unknown pharmacies.
   - 0 point to claims that don't exist.
-
-**Other things worth knowing** (the pipeline doesn't change them, but they
-affect how far the results can be trusted):
-
-1. **The 3 rejected claims look planted.** They share the same NPI
-   (`3333333333`), the same timestamp to the second, and the same price
-   (159,228.0), across different drugs.
-2. **Timestamps only fall on days 1–3 of each month.** 76% of claims are on
-   day 1, and none come after day 3, from January to May 2024. Any analysis
-   over time would be meaningless.
-3. **Whether a quantity is written as an integer or a decimal depends on
-   its value.** 1, 2, 15 and 45 always appear as integers; 10.0, 30.0,
-   90.0, 180.0 and 8.5 always appear as decimals. The schema says integer.
-   This looks like a side effect of how the data was generated, and is why
-   10 and 10.0 must be treated as the same value.
-4. **Prices aren't realistic.** Each pharmacy charges one fixed unit price
-   per drug, chosen from the same 8 values (0.30 to 884.60) for all 10
-   drugs. For every drug, the most expensive pharmacy charges about
-   **2,950 times** more than the cheapest (`price_spread_by_ndc`).
-5. **Reverts barely depend on price.** The revert rate is about 1.1% for
-   every chain and 0.9–1.6% per pharmacy. It is 1.06% for fills under 3 per
-   unit and 1.24% for fills over 600 per unit. Reverts seem to be random,
-   so the revert rate can't reveal price sensitivity in this data.
-6. **Revert delays vary widely.** The median is 3 hours, but the longest is
-   about 120 days and one revert is stamped before its claim.
-7. **`0000000000` and sequential NPIs such as `1234567890` look like
-   placeholders**, not real pharmacy identifiers.
+- Quantities arrive as both integers and decimals (`10` and `10.0`), and
+  8.5 appears even though the schema says integer. 8.5 is accepted, and
+  `10` and `10.0` are treated as the same quantity.
 
 Because unit price is constant within each (npi, ndc), both `--avg-method`
 options give identical goal 2 results. In goal 3 the averages differ
