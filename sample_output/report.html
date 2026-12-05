@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy claims report</title>
+<style>
+:root { color-scheme: light; --bg:#ffffff; --panel:#f6f7f9; --line:#e3e5e8; --text:#191919;
+        --muted:#666666; --bar:#257de0; --track:#e8eef6; }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg:#191919; --panel:#222326; --line:#34363a; --text:#efefef;
+          --muted:#9c9c9c; --bar:#338ced; --track:#2a3340; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+       font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:32px 24px 64px; }
+h1 { font-size:26px; margin:0 0 4px; }
+h2 { font-size:19px; margin:40px 0 4px; padding-top:8px; border-top:1px solid var(--line); }
+h3 { font-size:15px; margin:20px 0 6px; }
+p.note, .muted { color:var(--muted); }
+p.note { margin:0 0 12px; max-width:80ch; }
+nav { margin:12px 0 0; display:flex; flex-wrap:wrap; gap:6px 16px; }
+nav a { color:var(--muted); }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:20px 0 0; }
+.kpi { background:var(--panel); border-radius:8px; padding:12px 14px; }
+.kpi .v { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
+.kpi .l { color:var(--muted); font-size:12px; }
+table { border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th, td { padding:5px 10px; text-align:left; border-bottom:1px solid var(--line); }
+th { font-weight:600; font-size:12px; color:var(--muted); }
+td.n, th.n { text-align:right; }
+.wrap { overflow-x:auto; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:8px 32px; }
+.heat td.c { text-align:right; min-width:64px; border:2px solid var(--bg); font-size:12px; }
+.heat th.d { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; font-weight:500; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin:8px 0; font-size:12px; color:var(--muted); }
+.legend span.sw { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-3px; margin-right:4px; }
+.bars td:nth-child(2) { width:240px; min-width:120px; }
+.bar { height:10px; background:var(--track); border-radius:4px; }
+.bar > div { height:10px; background:var(--bar); border-radius:4px; }
+details { margin:12px 0; }
+summary { cursor:pointer; color:var(--muted); }
+footer { margin-top:48px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Pharmacy claims report</h1>
+<div class="muted">Generated 2026-12-05 00:47:33. Rebuilt every time the pipeline runs.</div>
+<nav><a href="#quality">Data quality</a><a href="#goal2">Goal 2 · Metrics</a><a href="#goal3">Goal 3 · Chains</a>
+<a href="#goal4">Goal 4 · Quantities</a><a href="#extra">Additional metrics</a></nav>
+<div class="kpis"><div class="kpi"><div class="v">27,076</div><div class="l">claims read</div></div><div class="kpi"><div class="v">3</div><div class="l">claims rejected (invalid)</div></div><div class="kpi"><div class="v">4,085</div><div class="l">claims from unknown pharmacies</div></div><div class="kpi"><div class="v">22,988</div><div class="l">claims analysed</div></div><div class="kpi"><div class="v">260 <span class='muted' style='font-size:14px'>(1.1%)</span></div><div class="l">claims reverted</div></div><div class="kpi"><div class="v">17</div><div class="l">pharmacies</div></div><div class="kpi"><div class="v">10</div><div class="l">drugs</div></div><div class="kpi"><div class="v">308</div><div class="l">revert events read</div></div></div>
+<h2 id="quality">Data quality</h2><p class="note">What was dropped or flagged before the metrics were calculated. Every rejected record, with its reason, is in <code>rejected_records.jsonl</code>.</p><div class="grid2"><div><div class="wrap"><table class=""><thead><tr><th>Claims</th><th class="n">Count</th></tr></thead><tbody><tr><td>Read from files</td><td class="n">27,076</td></tr><tr><td>− rejected by validation</td><td class="n">3</td></tr><tr><td>− from pharmacies not in the pharmacy file</td><td class="n">4,085</td></tr><tr><td>− duplicate claim ids</td><td class="n">0</td></tr><tr><td><b>= analysed</b></td><td class="n"><b>22,988</b></td></tr><tr><td>of which reverted</td><td class="n">260</td></tr></tbody></table></div></div><div><div class="wrap"><table class=""><thead><tr><th>Revert events</th><th class="n">Count</th></tr></thead><tbody><tr><td>Read from files</td><td class="n">308</td></tr><tr><td>Rejected by validation</td><td class="n">0</td></tr><tr><td>Duplicate revert ids (counted once)</td><td class="n">3</td></tr><tr><td>For claims from unknown pharmacies (dropped)</td><td class="n">45</td></tr><tr><td>For claims that don't exist (dropped)</td><td class="n">0</td></tr><tr><td>Second revert of an already-reverted claim</td><td class="n">0</td></tr><tr><td>Stamped before their claim (applied, flagged)</td><td class="n">1</td></tr></tbody></table></div></div></div><div class="grid2"><div><h3>Rejection reasons</h3><div class="wrap"><table class=""><thead><tr><th>Rejection reason</th><th class="n">Records</th></tr></thead><tbody><tr><td>claim: missing_quantity</td><td class="n">2</td></tr><tr><td>claim: non_positive_quantity</td><td class="n">1</td></tr></tbody></table></div></div><div><h3>Files</h3><p class="muted">All input files were readable.</p></div></div>
+<h2 id="goal2">Goal 2 · Metrics per pharmacy and drug</h2><p class="note">Average unit price for every pharmacy × drug pair, excluding reverted claims. Hover a cell for fills, reverts and total price. Darker means more expensive.</p><div class="legend">Average unit price (log scale): <span><span class="sw" style="background:#cce3fd"></span>0.30–0.94</span><span><span class="sw" style="background:#9dc8f7"></span>0.94–2.94</span><span><span class="sw" style="background:#6aabf1"></span>2.94–9.21</span><span><span class="sw" style="background:#338ced"></span>9.21–28.82</span><span><span class="sw" style="background:#2370cd"></span>28.82–90.25</span><span><span class="sw" style="background:#1757ac"></span>90.25–282.54</span><span><span class="sw" style="background:#0e3d7e"></span>282.54–884.60</span></div><div class="wrap"><table class="heat"><thead><tr><th>Pharmacy (chain)</th><th class="d">00002323401</th><th class="d">00015066812</th><th class="d">00031074998</th><th class="d">00046110481</th><th class="d">00054027225</th><th class="d">00078017705</th><th class="d">00093752910</th><th class="d">49884024302</th><th class="d">55154445200</th><th class="d">63323036410</th></tr></thead><tbody><tr><td>2222222222 <span class='muted'>(doctor)</span></td><td class="c" style="background:#0e3d7e;color:#ffffff" title="2222222222 (doctor) · drug 00002323401
+avg unit price 749.50
+fills 86, reverted 1, total 1,862,507.50">749.50</td><td class="c" style="background:#9dc8f7;color:#191919" title="2222222222 (doctor) · drug 00015066812
+avg unit price 1.30
+fills 84, reverted 2, total 4,117.75">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="2222222222 (doctor) · drug 00031074998
+avg unit price 676.10
+fills 90, reverted 0, total 2,610,084.05">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="2222222222 (doctor) · drug 00046110481
+avg unit price 715.20
+fills 91, reverted 0, total 3,034,236.00">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="2222222222 (doctor) · drug 00054027225
+avg unit price 2.90
+fills 95, reverted 1, total 14,339.05">2.90</td><td class="c" style="background:#cce3fd;color:#191919" title="2222222222 (doctor) · drug 00078017705
+avg unit price 0.30
+fills 88, reverted 1, total 1,165.80">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="2222222222 (doctor) · drug 00093752910
+avg unit price 715.20
+fills 83, reverted 1, total 3,067,492.80">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="2222222222 (doctor) · drug 49884024302
+avg unit price 715.20
+fills 83, reverted 0, total 2,239,291.20">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="2222222222 (doctor) · drug 55154445200
+avg unit price 2.90
+fills 74, reverted 0, total 6,815.00">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="2222222222 (doctor) · drug 63323036410
+avg unit price 884.60
+fills 100, reverted 2, total 3,560,515.00">884.60</td></tr><tr><td>5555555555 <span class='muted'>(doctor)</span></td><td class="c" style="background:#cce3fd;color:#191919" title="5555555555 (doctor) · drug 00002323401
+avg unit price 0.30
+fills 163, reverted 2, total 2,424.30">0.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="5555555555 (doctor) · drug 00015066812
+avg unit price 2.90
+fills 176, reverted 3, total 23,401.55">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="5555555555 (doctor) · drug 00031074998
+avg unit price 1.30
+fills 180, reverted 0, total 10,186.15">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="5555555555 (doctor) · drug 00046110481
+avg unit price 2.10
+fills 202, reverted 3, total 18,007.50">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5555555555 (doctor) · drug 00054027225
+avg unit price 676.10
+fills 193, reverted 3, total 5,491,960.30">676.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="5555555555 (doctor) · drug 00078017705
+avg unit price 2.90
+fills 175, reverted 3, total 21,542.65">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5555555555 (doctor) · drug 00093752910
+avg unit price 676.10
+fills 176, reverted 1, total 4,631,285.00">676.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="5555555555 (doctor) · drug 49884024302
+avg unit price 2.90
+fills 175, reverted 2, total 20,982.95">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5555555555 (doctor) · drug 55154445200
+avg unit price 884.60
+fills 199, reverted 2, total 7,017,089.50">884.60</td><td class="c" style="background:#cce3fd;color:#191919" title="5555555555 (doctor) · drug 63323036410
+avg unit price 0.30
+fills 185, reverted 2, total 2,280.15">0.30</td></tr><tr><td>5678901234 <span class='muted'>(doctor)</span></td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5678901234 (doctor) · drug 00002323401
+avg unit price 715.20
+fills 100, reverted 1, total 3,473,726.40">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5678901234 (doctor) · drug 00015066812
+avg unit price 749.50
+fills 99, reverted 1, total 2,937,665.25">749.50</td><td class="c" style="background:#9dc8f7;color:#191919" title="5678901234 (doctor) · drug 00031074998
+avg unit price 2.90
+fills 94, reverted 1, total 12,325.00">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5678901234 (doctor) · drug 00046110481
+avg unit price 715.20
+fills 86, reverted 2, total 2,432,395.20">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="5678901234 (doctor) · drug 00054027225
+avg unit price 2.90
+fills 93, reverted 1, total 15,987.70">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5678901234 (doctor) · drug 00078017705
+avg unit price 715.20
+fills 87, reverted 1, total 2,249,304.00">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="5678901234 (doctor) · drug 00093752910
+avg unit price 2.10
+fills 97, reverted 1, total 9,201.15">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="5678901234 (doctor) · drug 49884024302
+avg unit price 2.10
+fills 93, reverted 1, total 8,580.60">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5678901234 (doctor) · drug 55154445200
+avg unit price 749.50
+fills 90, reverted 0, total 2,411,516.25">749.50</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="5678901234 (doctor) · drug 63323036410
+avg unit price 884.60
+fills 99, reverted 2, total 3,086,811.70">884.60</td></tr><tr><td>7890123456 <span class='muted'>(doctor)</span></td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7890123456 (doctor) · drug 00002323401
+avg unit price 676.10
+fills 108, reverted 0, total 3,051,577.35">676.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="7890123456 (doctor) · drug 00015066812
+avg unit price 2.10
+fills 139, reverted 1, total 10,482.15">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="7890123456 (doctor) · drug 00031074998
+avg unit price 2.90
+fills 109, reverted 2, total 12,487.40">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7890123456 (doctor) · drug 00046110481
+avg unit price 676.10
+fills 113, reverted 1, total 2,912,300.75">676.10</td><td class="c" style="background:#cce3fd;color:#191919" title="7890123456 (doctor) · drug 00054027225
+avg unit price 0.30
+fills 135, reverted 1, total 1,973.10">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7890123456 (doctor) · drug 00078017705
+avg unit price 884.60
+fills 121, reverted 2, total 4,728,187.00">884.60</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7890123456 (doctor) · drug 00093752910
+avg unit price 715.20
+fills 132, reverted 2, total 3,433,317.60">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="7890123456 (doctor) · drug 49884024302
+avg unit price 2.90
+fills 129, reverted 1, total 14,849.45">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="7890123456 (doctor) · drug 55154445200
+avg unit price 2.10
+fills 127, reverted 1, total 12,489.75">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7890123456 (doctor) · drug 63323036410
+avg unit price 749.50
+fills 111, reverted 5, total 3,220,601.50">749.50</td></tr><tr><td>8888888888 <span class='muted'>(doctor)</span></td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 00002323401
+avg unit price 676.10
+fills 83, reverted 1, total 2,415,367.25">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 00015066812
+avg unit price 749.50
+fills 60, reverted 0, total 1,679,254.75">749.50</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 00031074998
+avg unit price 749.50
+fills 71, reverted 1, total 2,115,089.00">749.50</td><td class="c" style="background:#9dc8f7;color:#191919" title="8888888888 (doctor) · drug 00046110481
+avg unit price 1.30
+fills 64, reverted 1, total 3,433.30">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 00054027225
+avg unit price 884.60
+fills 81, reverted 0, total 3,295,577.30">884.60</td><td class="c" style="background:#cce3fd;color:#191919" title="8888888888 (doctor) · drug 00078017705
+avg unit price 0.30
+fills 67, reverted 0, total 959.25">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 00093752910
+avg unit price 715.20
+fills 73, reverted 0, total 2,052,981.60">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="8888888888 (doctor) · drug 49884024302
+avg unit price 2.10
+fills 68, reverted 0, total 5,329.80">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 55154445200
+avg unit price 884.60
+fills 74, reverted 1, total 3,150,502.90">884.60</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8888888888 (doctor) · drug 63323036410
+avg unit price 884.60
+fills 69, reverted 2, total 2,805,951.20">884.60</td></tr><tr><td>8901234567 <span class='muted'>(doctor)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="8901234567 (doctor) · drug 00002323401
+avg unit price 2.90
+fills 151, reverted 2, total 20,165.15">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="8901234567 (doctor) · drug 00015066812
+avg unit price 1.30
+fills 148, reverted 0, total 8,346.00">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="8901234567 (doctor) · drug 00031074998
+avg unit price 2.10
+fills 137, reverted 1, total 11,933.25">2.10</td><td class="c" style="background:#cce3fd;color:#191919" title="8901234567 (doctor) · drug 00046110481
+avg unit price 0.30
+fills 151, reverted 0, total 1,714.80">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8901234567 (doctor) · drug 00054027225
+avg unit price 676.10
+fills 158, reverted 1, total 4,039,697.50">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8901234567 (doctor) · drug 00078017705
+avg unit price 715.20
+fills 151, reverted 2, total 4,881,597.60">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8901234567 (doctor) · drug 00093752910
+avg unit price 749.50
+fills 156, reverted 3, total 4,702,737.75">749.50</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="8901234567 (doctor) · drug 49884024302
+avg unit price 715.20
+fills 175, reverted 0, total 5,440,168.80">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="8901234567 (doctor) · drug 55154445200
+avg unit price 2.10
+fills 151, reverted 3, total 11,657.10">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="8901234567 (doctor) · drug 63323036410
+avg unit price 2.10
+fills 147, reverted 4, total 11,485.95">2.10</td></tr><tr><td>1111111111 <span class='muted'>(health)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="1111111111 (health) · drug 00002323401
+avg unit price 2.90
+fills 110, reverted 1, total 12,303.25">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1111111111 (health) · drug 00015066812
+avg unit price 749.50
+fills 106, reverted 2, total 3,643,319.50">749.50</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1111111111 (health) · drug 00031074998
+avg unit price 884.60
+fills 99, reverted 2, total 2,801,528.20">884.60</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1111111111 (health) · drug 00046110481
+avg unit price 715.20
+fills 110, reverted 1, total 3,293,138.40">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1111111111 (health) · drug 00054027225
+avg unit price 715.20
+fills 104, reverted 2, total 2,902,639.20">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1111111111 (health) · drug 00078017705
+avg unit price 676.10
+fills 96, reverted 0, total 2,478,244.55">676.10</td><td class="c" style="background:#cce3fd;color:#191919" title="1111111111 (health) · drug 00093752910
+avg unit price 0.30
+fills 101, reverted 1, total 1,172.55">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1111111111 (health) · drug 49884024302
+avg unit price 749.50
+fills 100, reverted 0, total 2,922,300.50">749.50</td><td class="c" style="background:#cce3fd;color:#191919" title="1111111111 (health) · drug 55154445200
+avg unit price 0.30
+fills 91, reverted 2, total 1,029.15">0.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="1111111111 (health) · drug 63323036410
+avg unit price 2.90
+fills 112, reverted 1, total 16,579.30">2.90</td></tr><tr><td>1234567890 <span class='muted'>(health)</span></td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1234567890 (health) · drug 00002323401
+avg unit price 884.60
+fills 124, reverted 1, total 4,039,525.90">884.60</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1234567890 (health) · drug 00015066812
+avg unit price 715.20
+fills 103, reverted 1, total 3,834,544.80">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="1234567890 (health) · drug 00031074998
+avg unit price 2.90
+fills 138, reverted 2, total 13,698.15">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="1234567890 (health) · drug 00046110481
+avg unit price 2.10
+fills 121, reverted 0, total 10,082.10">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1234567890 (health) · drug 00054027225
+avg unit price 676.10
+fills 128, reverted 2, total 3,422,418.20">676.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="1234567890 (health) · drug 00078017705
+avg unit price 2.10
+fills 124, reverted 2, total 9,594.90">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="1234567890 (health) · drug 00093752910
+avg unit price 715.20
+fills 139, reverted 1, total 4,248,645.60">715.20</td><td class="c" style="background:#cce3fd;color:#191919" title="1234567890 (health) · drug 49884024302
+avg unit price 0.30
+fills 130, reverted 3, total 1,493.85">0.30</td><td class="c" style="background:#cce3fd;color:#191919" title="1234567890 (health) · drug 55154445200
+avg unit price 0.30
+fills 119, reverted 0, total 1,441.05">0.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="1234567890 (health) · drug 63323036410
+avg unit price 1.30
+fills 136, reverted 1, total 6,366.75">1.30</td></tr><tr><td>4444444444 <span class='muted'>(health)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="4444444444 (health) · drug 00002323401
+avg unit price 2.10
+fills 125, reverted 4, total 9,660.00">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="4444444444 (health) · drug 00015066812
+avg unit price 1.30
+fills 146, reverted 2, total 7,559.50">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="4444444444 (health) · drug 00031074998
+avg unit price 1.30
+fills 104, reverted 2, total 5,167.50">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="4444444444 (health) · drug 00046110481
+avg unit price 2.10
+fills 125, reverted 1, total 11,254.95">2.10</td><td class="c" style="background:#cce3fd;color:#191919" title="4444444444 (health) · drug 00054027225
+avg unit price 0.30
+fills 137, reverted 2, total 2,007.00">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4444444444 (health) · drug 00078017705
+avg unit price 884.60
+fills 103, reverted 3, total 3,702,493.30">884.60</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4444444444 (health) · drug 00093752910
+avg unit price 676.10
+fills 133, reverted 0, total 3,593,809.55">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4444444444 (health) · drug 49884024302
+avg unit price 884.60
+fills 107, reverted 1, total 3,624,648.50">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="4444444444 (health) · drug 55154445200
+avg unit price 1.30
+fills 143, reverted 4, total 7,134.40">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4444444444 (health) · drug 63323036410
+avg unit price 884.60
+fills 113, reverted 1, total 4,779,936.10">884.60</td></tr><tr><td>4567890123 <span class='muted'>(health)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 00002323401
+avg unit price 2.10
+fills 147, reverted 0, total 11,755.80">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 00015066812
+avg unit price 1.30
+fills 139, reverted 1, total 7,455.50">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 00031074998
+avg unit price 2.90
+fills 156, reverted 2, total 19,450.30">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 00046110481
+avg unit price 2.90
+fills 142, reverted 1, total 21,468.70">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4567890123 (health) · drug 00054027225
+avg unit price 676.10
+fills 145, reverted 1, total 4,344,280.55">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4567890123 (health) · drug 00078017705
+avg unit price 884.60
+fills 162, reverted 3, total 6,387,696.60">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 00093752910
+avg unit price 1.30
+fills 125, reverted 1, total 4,706.00">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 49884024302
+avg unit price 2.10
+fills 133, reverted 2, total 10,034.85">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="4567890123 (health) · drug 55154445200
+avg unit price 884.60
+fills 138, reverted 2, total 4,853,800.20">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="4567890123 (health) · drug 63323036410
+avg unit price 1.30
+fills 177, reverted 3, total 8,565.70">1.30</td></tr><tr><td>7777777777 <span class='muted'>(health)</span></td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7777777777 (health) · drug 00002323401
+avg unit price 676.10
+fills 97, reverted 0, total 2,614,816.75">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7777777777 (health) · drug 00015066812
+avg unit price 884.60
+fills 96, reverted 1, total 2,640,973.30">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="7777777777 (health) · drug 00031074998
+avg unit price 1.30
+fills 93, reverted 1, total 5,440.50">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7777777777 (health) · drug 00046110481
+avg unit price 749.50
+fills 87, reverted 2, total 2,852,222.25">749.50</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7777777777 (health) · drug 00054027225
+avg unit price 676.10
+fills 88, reverted 1, total 3,593,133.45">676.10</td><td class="c" style="background:#cce3fd;color:#191919" title="7777777777 (health) · drug 00078017705
+avg unit price 0.30
+fills 96, reverted 1, total 1,358.85">0.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="7777777777 (health) · drug 00093752910
+avg unit price 1.30
+fills 106, reverted 0, total 5,200.65">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7777777777 (health) · drug 49884024302
+avg unit price 676.10
+fills 91, reverted 2, total 2,561,066.80">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="7777777777 (health) · drug 55154445200
+avg unit price 676.10
+fills 102, reverted 2, total 2,982,953.20">676.10</td><td class="c" style="background:#cce3fd;color:#191919" title="7777777777 (health) · drug 63323036410
+avg unit price 0.30
+fills 96, reverted 0, total 1,168.05">0.30</td></tr><tr><td>0123456789 <span class='muted'>(saint)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="0123456789 (saint) · drug 00002323401
+avg unit price 1.30
+fills 151, reverted 2, total 8,151.00">1.30</td><td class="c" style="background:#cce3fd;color:#191919" title="0123456789 (saint) · drug 00015066812
+avg unit price 0.30
+fills 190, reverted 2, total 2,269.65">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0123456789 (saint) · drug 00031074998
+avg unit price 715.20
+fills 159, reverted 5, total 5,113,322.40">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="0123456789 (saint) · drug 00046110481
+avg unit price 2.90
+fills 162, reverted 4, total 19,682.30">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0123456789 (saint) · drug 00054027225
+avg unit price 749.50
+fills 140, reverted 0, total 4,381,951.75">749.50</td><td class="c" style="background:#9dc8f7;color:#191919" title="0123456789 (saint) · drug 00078017705
+avg unit price 2.10
+fills 155, reverted 1, total 14,869.05">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0123456789 (saint) · drug 00093752910
+avg unit price 715.20
+fills 168, reverted 2, total 4,984,944.00">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="0123456789 (saint) · drug 49884024302
+avg unit price 1.30
+fills 135, reverted 0, total 7,505.55">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="0123456789 (saint) · drug 55154445200
+avg unit price 1.30
+fills 156, reverted 1, total 7,229.95">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0123456789 (saint) · drug 63323036410
+avg unit price 715.20
+fills 162, reverted 2, total 4,905,914.40">715.20</td></tr><tr><td>0987654321 <span class='muted'>(saint)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="0987654321 (saint) · drug 00002323401
+avg unit price 1.30
+fills 97, reverted 1, total 5,327.40">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="0987654321 (saint) · drug 00015066812
+avg unit price 2.10
+fills 93, reverted 0, total 6,804.00">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0987654321 (saint) · drug 00031074998
+avg unit price 715.20
+fills 102, reverted 1, total 3,259,881.60">715.20</td><td class="c" style="background:#9dc8f7;color:#191919" title="0987654321 (saint) · drug 00046110481
+avg unit price 2.10
+fills 111, reverted 1, total 9,060.45">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0987654321 (saint) · drug 00054027225
+avg unit price 676.10
+fills 121, reverted 0, total 3,612,740.35">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0987654321 (saint) · drug 00078017705
+avg unit price 676.10
+fills 112, reverted 2, total 2,599,942.55">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0987654321 (saint) · drug 00093752910
+avg unit price 884.60
+fills 115, reverted 2, total 3,572,014.80">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="0987654321 (saint) · drug 49884024302
+avg unit price 2.10
+fills 99, reverted 0, total 9,077.25">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="0987654321 (saint) · drug 55154445200
+avg unit price 715.20
+fills 93, reverted 1, total 2,429,892.00">715.20</td><td class="c" style="background:#cce3fd;color:#191919" title="0987654321 (saint) · drug 63323036410
+avg unit price 0.30
+fills 90, reverted 1, total 889.65">0.30</td></tr><tr><td>3333333333 <span class='muted'>(saint)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="3333333333 (saint) · drug 00002323401
+avg unit price 2.10
+fills 117, reverted 1, total 10,510.50">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="3333333333 (saint) · drug 00015066812
+avg unit price 1.30
+fills 99, reverted 3, total 5,365.10">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="3333333333 (saint) · drug 00031074998
+avg unit price 676.10
+fills 133, reverted 2, total 4,098,856.25">676.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="3333333333 (saint) · drug 00046110481
+avg unit price 715.20
+fills 123, reverted 0, total 3,498,043.20">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="3333333333 (saint) · drug 00054027225
+avg unit price 884.60
+fills 130, reverted 0, total 4,974,548.10">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="3333333333 (saint) · drug 00078017705
+avg unit price 1.30
+fills 135, reverted 1, total 6,218.55">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="3333333333 (saint) · drug 00093752910
+avg unit price 2.90
+fills 137, reverted 2, total 17,597.20">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="3333333333 (saint) · drug 49884024302
+avg unit price 2.90
+fills 132, reverted 1, total 16,660.50">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="3333333333 (saint) · drug 55154445200
+avg unit price 2.10
+fills 127, reverted 4, total 9,676.80">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="3333333333 (saint) · drug 63323036410
+avg unit price 715.20
+fills 105, reverted 2, total 3,164,402.40">715.20</td></tr><tr><td>3456789012 <span class='muted'>(saint)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="3456789012 (saint) · drug 00002323401
+avg unit price 2.90
+fills 331, reverted 1, total 39,870.65">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="3456789012 (saint) · drug 00015066812
+avg unit price 2.10
+fills 345, reverted 5, total 29,091.30">2.10</td><td class="c" style="background:#cce3fd;color:#191919" title="3456789012 (saint) · drug 00031074998
+avg unit price 0.30
+fills 308, reverted 3, total 3,978.90">0.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="3456789012 (saint) · drug 00046110481
+avg unit price 1.30
+fills 308, reverted 5, total 17,198.35">1.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="3456789012 (saint) · drug 00054027225
+avg unit price 676.10
+fills 333, reverted 5, total 9,113,151.90">676.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="3456789012 (saint) · drug 00078017705
+avg unit price 1.30
+fills 309, reverted 4, total 16,500.90">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="3456789012 (saint) · drug 00093752910
+avg unit price 2.90
+fills 328, reverted 6, total 37,324.45">2.90</td><td class="c" style="background:#9dc8f7;color:#191919" title="3456789012 (saint) · drug 49884024302
+avg unit price 2.90
+fills 316, reverted 0, total 37,172.20">2.90</td><td class="c" style="background:#cce3fd;color:#191919" title="3456789012 (saint) · drug 55154445200
+avg unit price 0.30
+fills 342, reverted 3, total 4,168.80">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="3456789012 (saint) · drug 63323036410
+avg unit price 676.10
+fills 330, reverted 7, total 10,191,869.45">676.10</td></tr><tr><td>6666666666 <span class='muted'>(saint)</span></td><td class="c" style="background:#9dc8f7;color:#191919" title="6666666666 (saint) · drug 00002323401
+avg unit price 1.30
+fills 123, reverted 0, total 6,969.30">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="6666666666 (saint) · drug 00015066812
+avg unit price 2.10
+fills 124, reverted 1, total 11,177.25">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="6666666666 (saint) · drug 00031074998
+avg unit price 715.20
+fills 107, reverted 2, total 3,793,063.20">715.20</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="6666666666 (saint) · drug 00046110481
+avg unit price 884.60
+fills 131, reverted 5, total 4,914,395.30">884.60</td><td class="c" style="background:#cce3fd;color:#191919" title="6666666666 (saint) · drug 00054027225
+avg unit price 0.30
+fills 154, reverted 0, total 1,766.40">0.30</td><td class="c" style="background:#cce3fd;color:#191919" title="6666666666 (saint) · drug 00078017705
+avg unit price 0.30
+fills 117, reverted 2, total 1,894.65">0.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="6666666666 (saint) · drug 00093752910
+avg unit price 2.10
+fills 127, reverted 1, total 9,733.50">2.10</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="6666666666 (saint) · drug 49884024302
+avg unit price 676.10
+fills 117, reverted 2, total 2,502,922.20">676.10</td><td class="c" style="background:#cce3fd;color:#191919" title="6666666666 (saint) · drug 55154445200
+avg unit price 0.30
+fills 128, reverted 1, total 1,937.25">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="6666666666 (saint) · drug 63323036410
+avg unit price 884.60
+fills 120, reverted 0, total 5,222,236.10">884.60</td></tr><tr><td>9999999999 <span class='muted'>(saint)</span></td><td class="c" style="background:#cce3fd;color:#191919" title="9999999999 (saint) · drug 00002323401
+avg unit price 0.30
+fills 151, reverted 1, total 2,117.40">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="9999999999 (saint) · drug 00015066812
+avg unit price 676.10
+fills 164, reverted 3, total 4,406,143.70">676.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="9999999999 (saint) · drug 00031074998
+avg unit price 1.30
+fills 165, reverted 0, total 10,166.65">1.30</td><td class="c" style="background:#cce3fd;color:#191919" title="9999999999 (saint) · drug 00046110481
+avg unit price 0.30
+fills 142, reverted 1, total 1,795.35">0.30</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="9999999999 (saint) · drug 00054027225
+avg unit price 884.60
+fills 152, reverted 2, total 4,995,778.50">884.60</td><td class="c" style="background:#9dc8f7;color:#191919" title="9999999999 (saint) · drug 00078017705
+avg unit price 1.30
+fills 157, reverted 0, total 7,776.60">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="9999999999 (saint) · drug 00093752910
+avg unit price 2.10
+fills 153, reverted 2, total 13,583.85">2.10</td><td class="c" style="background:#9dc8f7;color:#191919" title="9999999999 (saint) · drug 49884024302
+avg unit price 1.30
+fills 179, reverted 3, total 9,109.10">1.30</td><td class="c" style="background:#9dc8f7;color:#191919" title="9999999999 (saint) · drug 55154445200
+avg unit price 2.90
+fills 170, reverted 1, total 19,483.65">2.90</td><td class="c" style="background:#0e3d7e;color:#ffffff" title="9999999999 (saint) · drug 63323036410
+avg unit price 884.60
+fills 170, reverted 1, total 6,387,696.60">884.60</td></tr></tbody></table></div><details><summary>Show all 170 rows as a table</summary><div class="wrap"><table class=""><thead><tr><th>NPI</th><th>Chain</th><th>Drug (NDC)</th><th class="n">Fills</th><th class="n">Reverted</th><th class="n">Avg unit price</th><th class="n">Total price</th></tr></thead><tbody><tr><td>0123456789</td><td>saint</td><td>00002323401</td><td class="n">151</td><td class="n">2</td><td class="n">1.30</td><td class="n">8,151.00</td></tr><tr><td>0123456789</td><td>saint</td><td>00015066812</td><td class="n">190</td><td class="n">2</td><td class="n">0.30</td><td class="n">2,269.65</td></tr><tr><td>0123456789</td><td>saint</td><td>00031074998</td><td class="n">159</td><td class="n">5</td><td class="n">715.20</td><td class="n">5,113,322.40</td></tr><tr><td>0123456789</td><td>saint</td><td>00046110481</td><td class="n">162</td><td class="n">4</td><td class="n">2.90</td><td class="n">19,682.30</td></tr><tr><td>0123456789</td><td>saint</td><td>00054027225</td><td class="n">140</td><td class="n">0</td><td class="n">749.50</td><td class="n">4,381,951.75</td></tr><tr><td>0123456789</td><td>saint</td><td>00078017705</td><td class="n">155</td><td class="n">1</td><td class="n">2.10</td><td class="n">14,869.05</td></tr><tr><td>0123456789</td><td>saint</td><td>00093752910</td><td class="n">168</td><td class="n">2</td><td class="n">715.20</td><td class="n">4,984,944.00</td></tr><tr><td>0123456789</td><td>saint</td><td>49884024302</td><td class="n">135</td><td class="n">0</td><td class="n">1.30</td><td class="n">7,505.55</td></tr><tr><td>0123456789</td><td>saint</td><td>55154445200</td><td class="n">156</td><td class="n">1</td><td class="n">1.30</td><td class="n">7,229.95</td></tr><tr><td>0123456789</td><td>saint</td><td>63323036410</td><td class="n">162</td><td class="n">2</td><td class="n">715.20</td><td class="n">4,905,914.40</td></tr><tr><td>0987654321</td><td>saint</td><td>00002323401</td><td class="n">97</td><td class="n">1</td><td class="n">1.30</td><td class="n">5,327.40</td></tr><tr><td>0987654321</td><td>saint</td><td>00015066812</td><td class="n">93</td><td class="n">0</td><td class="n">2.10</td><td class="n">6,804.00</td></tr><tr><td>0987654321</td><td>saint</td><td>00031074998</td><td class="n">102</td><td class="n">1</td><td class="n">715.20</td><td class="n">3,259,881.60</td></tr><tr><td>0987654321</td><td>saint</td><td>00046110481</td><td class="n">111</td><td class="n">1</td><td class="n">2.10</td><td class="n">9,060.45</td></tr><tr><td>0987654321</td><td>saint</td><td>00054027225</td><td class="n">121</td><td class="n">0</td><td class="n">676.10</td><td class="n">3,612,740.35</td></tr><tr><td>0987654321</td><td>saint</td><td>00078017705</td><td class="n">112</td><td class="n">2</td><td class="n">676.10</td><td class="n">2,599,942.55</td></tr><tr><td>0987654321</td><td>saint</td><td>00093752910</td><td class="n">115</td><td class="n">2</td><td class="n">884.60</td><td class="n">3,572,014.80</td></tr><tr><td>0987654321</td><td>saint</td><td>49884024302</td><td class="n">99</td><td class="n">0</td><td class="n">2.10</td><td class="n">9,077.25</td></tr><tr><td>0987654321</td><td>saint</td><td>55154445200</td><td class="n">93</td><td class="n">1</td><td class="n">715.20</td><td class="n">2,429,892.00</td></tr><tr><td>0987654321</td><td>saint</td><td>63323036410</td><td class="n">90</td><td class="n">1</td><td class="n">0.30</td><td class="n">889.65</td></tr><tr><td>1111111111</td><td>health</td><td>00002323401</td><td class="n">110</td><td class="n">1</td><td class="n">2.90</td><td class="n">12,303.25</td></tr><tr><td>1111111111</td><td>health</td><td>00015066812</td><td class="n">106</td><td class="n">2</td><td class="n">749.50</td><td class="n">3,643,319.50</td></tr><tr><td>1111111111</td><td>health</td><td>00031074998</td><td class="n">99</td><td class="n">2</td><td class="n">884.60</td><td class="n">2,801,528.20</td></tr><tr><td>1111111111</td><td>health</td><td>00046110481</td><td class="n">110</td><td class="n">1</td><td class="n">715.20</td><td class="n">3,293,138.40</td></tr><tr><td>1111111111</td><td>health</td><td>00054027225</td><td class="n">104</td><td class="n">2</td><td class="n">715.20</td><td class="n">2,902,639.20</td></tr><tr><td>1111111111</td><td>health</td><td>00078017705</td><td class="n">96</td><td class="n">0</td><td class="n">676.10</td><td class="n">2,478,244.55</td></tr><tr><td>1111111111</td><td>health</td><td>00093752910</td><td class="n">101</td><td class="n">1</td><td class="n">0.30</td><td class="n">1,172.55</td></tr><tr><td>1111111111</td><td>health</td><td>49884024302</td><td class="n">100</td><td class="n">0</td><td class="n">749.50</td><td class="n">2,922,300.50</td></tr><tr><td>1111111111</td><td>health</td><td>55154445200</td><td class="n">91</td><td class="n">2</td><td class="n">0.30</td><td class="n">1,029.15</td></tr><tr><td>1111111111</td><td>health</td><td>63323036410</td><td class="n">112</td><td class="n">1</td><td class="n">2.90</td><td class="n">16,579.30</td></tr><tr><td>1234567890</td><td>health</td><td>00002323401</td><td class="n">124</td><td class="n">1</td><td class="n">884.60</td><td class="n">4,039,525.90</td></tr><tr><td>1234567890</td><td>health</td><td>00015066812</td><td class="n">103</td><td class="n">1</td><td class="n">715.20</td><td class="n">3,834,544.80</td></tr><tr><td>1234567890</td><td>health</td><td>00031074998</td><td class="n">138</td><td class="n">2</td><td class="n">2.90</td><td class="n">13,698.15</td></tr><tr><td>1234567890</td><td>health</td><td>00046110481</td><td class="n">121</td><td class="n">0</td><td class="n">2.10</td><td class="n">10,082.10</td></tr><tr><td>1234567890</td><td>health</td><td>00054027225</td><td class="n">128</td><td class="n">2</td><td class="n">676.10</td><td class="n">3,422,418.20</td></tr><tr><td>1234567890</td><td>health</td><td>00078017705</td><td class="n">124</td><td class="n">2</td><td class="n">2.10</td><td class="n">9,594.90</td></tr><tr><td>1234567890</td><td>health</td><td>00093752910</td><td class="n">139</td><td class="n">1</td><td class="n">715.20</td><td class="n">4,248,645.60</td></tr><tr><td>1234567890</td><td>health</td><td>49884024302</td><td class="n">130</td><td class="n">3</td><td class="n">0.30</td><td class="n">1,493.85</td></tr><tr><td>1234567890</td><td>health</td><td>55154445200</td><td class="n">119</td><td class="n">0</td><td class="n">0.30</td><td class="n">1,441.05</td></tr><tr><td>1234567890</td><td>health</td><td>63323036410</td><td class="n">136</td><td class="n">1</td><td class="n">1.30</td><td class="n">6,366.75</td></tr><tr><td>2222222222</td><td>doctor</td><td>00002323401</td><td class="n">86</td><td class="n">1</td><td class="n">749.50</td><td class="n">1,862,507.50</td></tr><tr><td>2222222222</td><td>doctor</td><td>00015066812</td><td class="n">84</td><td class="n">2</td><td class="n">1.30</td><td class="n">4,117.75</td></tr><tr><td>2222222222</td><td>doctor</td><td>00031074998</td><td class="n">90</td><td class="n">0</td><td class="n">676.10</td><td class="n">2,610,084.05</td></tr><tr><td>2222222222</td><td>doctor</td><td>00046110481</td><td class="n">91</td><td class="n">0</td><td class="n">715.20</td><td class="n">3,034,236.00</td></tr><tr><td>2222222222</td><td>doctor</td><td>00054027225</td><td class="n">95</td><td class="n">1</td><td class="n">2.90</td><td class="n">14,339.05</td></tr><tr><td>2222222222</td><td>doctor</td><td>00078017705</td><td class="n">88</td><td class="n">1</td><td class="n">0.30</td><td class="n">1,165.80</td></tr><tr><td>2222222222</td><td>doctor</td><td>00093752910</td><td class="n">83</td><td class="n">1</td><td class="n">715.20</td><td class="n">3,067,492.80</td></tr><tr><td>2222222222</td><td>doctor</td><td>49884024302</td><td class="n">83</td><td class="n">0</td><td class="n">715.20</td><td class="n">2,239,291.20</td></tr><tr><td>2222222222</td><td>doctor</td><td>55154445200</td><td class="n">74</td><td class="n">0</td><td class="n">2.90</td><td class="n">6,815.00</td></tr><tr><td>2222222222</td><td>doctor</td><td>63323036410</td><td class="n">100</td><td class="n">2</td><td class="n">884.60</td><td class="n">3,560,515.00</td></tr><tr><td>3333333333</td><td>saint</td><td>00002323401</td><td class="n">117</td><td class="n">1</td><td class="n">2.10</td><td class="n">10,510.50</td></tr><tr><td>3333333333</td><td>saint</td><td>00015066812</td><td class="n">99</td><td class="n">3</td><td class="n">1.30</td><td class="n">5,365.10</td></tr><tr><td>3333333333</td><td>saint</td><td>00031074998</td><td class="n">133</td><td class="n">2</td><td class="n">676.10</td><td class="n">4,098,856.25</td></tr><tr><td>3333333333</td><td>saint</td><td>00046110481</td><td class="n">123</td><td class="n">0</td><td class="n">715.20</td><td class="n">3,498,043.20</td></tr><tr><td>3333333333</td><td>saint</td><td>00054027225</td><td class="n">130</td><td class="n">0</td><td class="n">884.60</td><td class="n">4,974,548.10</td></tr><tr><td>3333333333</td><td>saint</td><td>00078017705</td><td class="n">135</td><td class="n">1</td><td class="n">1.30</td><td class="n">6,218.55</td></tr><tr><td>3333333333</td><td>saint</td><td>00093752910</td><td class="n">137</td><td class="n">2</td><td class="n">2.90</td><td class="n">17,597.20</td></tr><tr><td>3333333333</td><td>saint</td><td>49884024302</td><td class="n">132</td><td class="n">1</td><td class="n">2.90</td><td class="n">16,660.50</td></tr><tr><td>3333333333</td><td>saint</td><td>55154445200</td><td class="n">127</td><td class="n">4</td><td class="n">2.10</td><td class="n">9,676.80</td></tr><tr><td>3333333333</td><td>saint</td><td>63323036410</td><td class="n">105</td><td class="n">2</td><td class="n">715.20</td><td class="n">3,164,402.40</td></tr><tr><td>3456789012</td><td>saint</td><td>00002323401</td><td class="n">331</td><td class="n">1</td><td class="n">2.90</td><td class="n">39,870.65</td></tr><tr><td>3456789012</td><td>saint</td><td>00015066812</td><td class="n">345</td><td class="n">5</td><td class="n">2.10</td><td class="n">29,091.30</td></tr><tr><td>3456789012</td><td>saint</td><td>00031074998</td><td class="n">308</td><td class="n">3</td><td class="n">0.30</td><td class="n">3,978.90</td></tr><tr><td>3456789012</td><td>saint</td><td>00046110481</td><td class="n">308</td><td class="n">5</td><td class="n">1.30</td><td class="n">17,198.35</td></tr><tr><td>3456789012</td><td>saint</td><td>00054027225</td><td class="n">333</td><td class="n">5</td><td class="n">676.10</td><td class="n">9,113,151.90</td></tr><tr><td>3456789012</td><td>saint</td><td>00078017705</td><td class="n">309</td><td class="n">4</td><td class="n">1.30</td><td class="n">16,500.90</td></tr><tr><td>3456789012</td><td>saint</td><td>00093752910</td><td class="n">328</td><td class="n">6</td><td class="n">2.90</td><td class="n">37,324.45</td></tr><tr><td>3456789012</td><td>saint</td><td>49884024302</td><td class="n">316</td><td class="n">0</td><td class="n">2.90</td><td class="n">37,172.20</td></tr><tr><td>3456789012</td><td>saint</td><td>55154445200</td><td class="n">342</td><td class="n">3</td><td class="n">0.30</td><td class="n">4,168.80</td></tr><tr><td>3456789012</td><td>saint</td><td>63323036410</td><td class="n">330</td><td class="n">7</td><td class="n">676.10</td><td class="n">10,191,869.45</td></tr><tr><td>4444444444</td><td>health</td><td>00002323401</td><td class="n">125</td><td class="n">4</td><td class="n">2.10</td><td class="n">9,660.00</td></tr><tr><td>4444444444</td><td>health</td><td>00015066812</td><td class="n">146</td><td class="n">2</td><td class="n">1.30</td><td class="n">7,559.50</td></tr><tr><td>4444444444</td><td>health</td><td>00031074998</td><td class="n">104</td><td class="n">2</td><td class="n">1.30</td><td class="n">5,167.50</td></tr><tr><td>4444444444</td><td>health</td><td>00046110481</td><td class="n">125</td><td class="n">1</td><td class="n">2.10</td><td class="n">11,254.95</td></tr><tr><td>4444444444</td><td>health</td><td>00054027225</td><td class="n">137</td><td class="n">2</td><td class="n">0.30</td><td class="n">2,007.00</td></tr><tr><td>4444444444</td><td>health</td><td>00078017705</td><td class="n">103</td><td class="n">3</td><td class="n">884.60</td><td class="n">3,702,493.30</td></tr><tr><td>4444444444</td><td>health</td><td>00093752910</td><td class="n">133</td><td class="n">0</td><td class="n">676.10</td><td class="n">3,593,809.55</td></tr><tr><td>4444444444</td><td>health</td><td>49884024302</td><td class="n">107</td><td class="n">1</td><td class="n">884.60</td><td class="n">3,624,648.50</td></tr><tr><td>4444444444</td><td>health</td><td>55154445200</td><td class="n">143</td><td class="n">4</td><td class="n">1.30</td><td class="n">7,134.40</td></tr><tr><td>4444444444</td><td>health</td><td>63323036410</td><td class="n">113</td><td class="n">1</td><td class="n">884.60</td><td class="n">4,779,936.10</td></tr><tr><td>4567890123</td><td>health</td><td>00002323401</td><td class="n">147</td><td class="n">0</td><td class="n">2.10</td><td class="n">11,755.80</td></tr><tr><td>4567890123</td><td>health</td><td>00015066812</td><td class="n">139</td><td class="n">1</td><td class="n">1.30</td><td class="n">7,455.50</td></tr><tr><td>4567890123</td><td>health</td><td>00031074998</td><td class="n">156</td><td class="n">2</td><td class="n">2.90</td><td class="n">19,450.30</td></tr><tr><td>4567890123</td><td>health</td><td>00046110481</td><td class="n">142</td><td class="n">1</td><td class="n">2.90</td><td class="n">21,468.70</td></tr><tr><td>4567890123</td><td>health</td><td>00054027225</td><td class="n">145</td><td class="n">1</td><td class="n">676.10</td><td class="n">4,344,280.55</td></tr><tr><td>4567890123</td><td>health</td><td>00078017705</td><td class="n">162</td><td class="n">3</td><td class="n">884.60</td><td class="n">6,387,696.60</td></tr><tr><td>4567890123</td><td>health</td><td>00093752910</td><td class="n">125</td><td class="n">1</td><td class="n">1.30</td><td class="n">4,706.00</td></tr><tr><td>4567890123</td><td>health</td><td>49884024302</td><td class="n">133</td><td class="n">2</td><td class="n">2.10</td><td class="n">10,034.85</td></tr><tr><td>4567890123</td><td>health</td><td>55154445200</td><td class="n">138</td><td class="n">2</td><td class="n">884.60</td><td class="n">4,853,800.20</td></tr><tr><td>4567890123</td><td>health</td><td>63323036410</td><td class="n">177</td><td class="n">3</td><td class="n">1.30</td><td class="n">8,565.70</td></tr><tr><td>5555555555</td><td>doctor</td><td>00002323401</td><td class="n">163</td><td class="n">2</td><td class="n">0.30</td><td class="n">2,424.30</td></tr><tr><td>5555555555</td><td>doctor</td><td>00015066812</td><td class="n">176</td><td class="n">3</td><td class="n">2.90</td><td class="n">23,401.55</td></tr><tr><td>5555555555</td><td>doctor</td><td>00031074998</td><td class="n">180</td><td class="n">0</td><td class="n">1.30</td><td class="n">10,186.15</td></tr><tr><td>5555555555</td><td>doctor</td><td>00046110481</td><td class="n">202</td><td class="n">3</td><td class="n">2.10</td><td class="n">18,007.50</td></tr><tr><td>5555555555</td><td>doctor</td><td>00054027225</td><td class="n">193</td><td class="n">3</td><td class="n">676.10</td><td class="n">5,491,960.30</td></tr><tr><td>5555555555</td><td>doctor</td><td>00078017705</td><td class="n">175</td><td class="n">3</td><td class="n">2.90</td><td class="n">21,542.65</td></tr><tr><td>5555555555</td><td>doctor</td><td>00093752910</td><td class="n">176</td><td class="n">1</td><td class="n">676.10</td><td class="n">4,631,285.00</td></tr><tr><td>5555555555</td><td>doctor</td><td>49884024302</td><td class="n">175</td><td class="n">2</td><td class="n">2.90</td><td class="n">20,982.95</td></tr><tr><td>5555555555</td><td>doctor</td><td>55154445200</td><td class="n">199</td><td class="n">2</td><td class="n">884.60</td><td class="n">7,017,089.50</td></tr><tr><td>5555555555</td><td>doctor</td><td>63323036410</td><td class="n">185</td><td class="n">2</td><td class="n">0.30</td><td class="n">2,280.15</td></tr><tr><td>5678901234</td><td>doctor</td><td>00002323401</td><td class="n">100</td><td class="n">1</td><td class="n">715.20</td><td class="n">3,473,726.40</td></tr><tr><td>5678901234</td><td>doctor</td><td>00015066812</td><td class="n">99</td><td class="n">1</td><td class="n">749.50</td><td class="n">2,937,665.25</td></tr><tr><td>5678901234</td><td>doctor</td><td>00031074998</td><td class="n">94</td><td class="n">1</td><td class="n">2.90</td><td class="n">12,325.00</td></tr><tr><td>5678901234</td><td>doctor</td><td>00046110481</td><td class="n">86</td><td class="n">2</td><td class="n">715.20</td><td class="n">2,432,395.20</td></tr><tr><td>5678901234</td><td>doctor</td><td>00054027225</td><td class="n">93</td><td class="n">1</td><td class="n">2.90</td><td class="n">15,987.70</td></tr><tr><td>5678901234</td><td>doctor</td><td>00078017705</td><td class="n">87</td><td class="n">1</td><td class="n">715.20</td><td class="n">2,249,304.00</td></tr><tr><td>5678901234</td><td>doctor</td><td>00093752910</td><td class="n">97</td><td class="n">1</td><td class="n">2.10</td><td class="n">9,201.15</td></tr><tr><td>5678901234</td><td>doctor</td><td>49884024302</td><td class="n">93</td><td class="n">1</td><td class="n">2.10</td><td class="n">8,580.60</td></tr><tr><td>5678901234</td><td>doctor</td><td>55154445200</td><td class="n">90</td><td class="n">0</td><td class="n">749.50</td><td class="n">2,411,516.25</td></tr><tr><td>5678901234</td><td>doctor</td><td>63323036410</td><td class="n">99</td><td class="n">2</td><td class="n">884.60</td><td class="n">3,086,811.70</td></tr><tr><td>6666666666</td><td>saint</td><td>00002323401</td><td class="n">123</td><td class="n">0</td><td class="n">1.30</td><td class="n">6,969.30</td></tr><tr><td>6666666666</td><td>saint</td><td>00015066812</td><td class="n">124</td><td class="n">1</td><td class="n">2.10</td><td class="n">11,177.25</td></tr><tr><td>6666666666</td><td>saint</td><td>00031074998</td><td class="n">107</td><td class="n">2</td><td class="n">715.20</td><td class="n">3,793,063.20</td></tr><tr><td>6666666666</td><td>saint</td><td>00046110481</td><td class="n">131</td><td class="n">5</td><td class="n">884.60</td><td class="n">4,914,395.30</td></tr><tr><td>6666666666</td><td>saint</td><td>00054027225</td><td class="n">154</td><td class="n">0</td><td class="n">0.30</td><td class="n">1,766.40</td></tr><tr><td>6666666666</td><td>saint</td><td>00078017705</td><td class="n">117</td><td class="n">2</td><td class="n">0.30</td><td class="n">1,894.65</td></tr><tr><td>6666666666</td><td>saint</td><td>00093752910</td><td class="n">127</td><td class="n">1</td><td class="n">2.10</td><td class="n">9,733.50</td></tr><tr><td>6666666666</td><td>saint</td><td>49884024302</td><td class="n">117</td><td class="n">2</td><td class="n">676.10</td><td class="n">2,502,922.20</td></tr><tr><td>6666666666</td><td>saint</td><td>55154445200</td><td class="n">128</td><td class="n">1</td><td class="n">0.30</td><td class="n">1,937.25</td></tr><tr><td>6666666666</td><td>saint</td><td>63323036410</td><td class="n">120</td><td class="n">0</td><td class="n">884.60</td><td class="n">5,222,236.10</td></tr><tr><td>7777777777</td><td>health</td><td>00002323401</td><td class="n">97</td><td class="n">0</td><td class="n">676.10</td><td class="n">2,614,816.75</td></tr><tr><td>7777777777</td><td>health</td><td>00015066812</td><td class="n">96</td><td class="n">1</td><td class="n">884.60</td><td class="n">2,640,973.30</td></tr><tr><td>7777777777</td><td>health</td><td>00031074998</td><td class="n">93</td><td class="n">1</td><td class="n">1.30</td><td class="n">5,440.50</td></tr><tr><td>7777777777</td><td>health</td><td>00046110481</td><td class="n">87</td><td class="n">2</td><td class="n">749.50</td><td class="n">2,852,222.25</td></tr><tr><td>7777777777</td><td>health</td><td>00054027225</td><td class="n">88</td><td class="n">1</td><td class="n">676.10</td><td class="n">3,593,133.45</td></tr><tr><td>7777777777</td><td>health</td><td>00078017705</td><td class="n">96</td><td class="n">1</td><td class="n">0.30</td><td class="n">1,358.85</td></tr><tr><td>7777777777</td><td>health</td><td>00093752910</td><td class="n">106</td><td class="n">0</td><td class="n">1.30</td><td class="n">5,200.65</td></tr><tr><td>7777777777</td><td>health</td><td>49884024302</td><td class="n">91</td><td class="n">2</td><td class="n">676.10</td><td class="n">2,561,066.80</td></tr><tr><td>7777777777</td><td>health</td><td>55154445200</td><td class="n">102</td><td class="n">2</td><td class="n">676.10</td><td class="n">2,982,953.20</td></tr><tr><td>7777777777</td><td>health</td><td>63323036410</td><td class="n">96</td><td class="n">0</td><td class="n">0.30</td><td class="n">1,168.05</td></tr><tr><td>7890123456</td><td>doctor</td><td>00002323401</td><td class="n">108</td><td class="n">0</td><td class="n">676.10</td><td class="n">3,051,577.35</td></tr><tr><td>7890123456</td><td>doctor</td><td>00015066812</td><td class="n">139</td><td class="n">1</td><td class="n">2.10</td><td class="n">10,482.15</td></tr><tr><td>7890123456</td><td>doctor</td><td>00031074998</td><td class="n">109</td><td class="n">2</td><td class="n">2.90</td><td class="n">12,487.40</td></tr><tr><td>7890123456</td><td>doctor</td><td>00046110481</td><td class="n">113</td><td class="n">1</td><td class="n">676.10</td><td class="n">2,912,300.75</td></tr><tr><td>7890123456</td><td>doctor</td><td>00054027225</td><td class="n">135</td><td class="n">1</td><td class="n">0.30</td><td class="n">1,973.10</td></tr><tr><td>7890123456</td><td>doctor</td><td>00078017705</td><td class="n">121</td><td class="n">2</td><td class="n">884.60</td><td class="n">4,728,187.00</td></tr><tr><td>7890123456</td><td>doctor</td><td>00093752910</td><td class="n">132</td><td class="n">2</td><td class="n">715.20</td><td class="n">3,433,317.60</td></tr><tr><td>7890123456</td><td>doctor</td><td>49884024302</td><td class="n">129</td><td class="n">1</td><td class="n">2.90</td><td class="n">14,849.45</td></tr><tr><td>7890123456</td><td>doctor</td><td>55154445200</td><td class="n">127</td><td class="n">1</td><td class="n">2.10</td><td class="n">12,489.75</td></tr><tr><td>7890123456</td><td>doctor</td><td>63323036410</td><td class="n">111</td><td class="n">5</td><td class="n">749.50</td><td class="n">3,220,601.50</td></tr><tr><td>8888888888</td><td>doctor</td><td>00002323401</td><td class="n">83</td><td class="n">1</td><td class="n">676.10</td><td class="n">2,415,367.25</td></tr><tr><td>8888888888</td><td>doctor</td><td>00015066812</td><td class="n">60</td><td class="n">0</td><td class="n">749.50</td><td class="n">1,679,254.75</td></tr><tr><td>8888888888</td><td>doctor</td><td>00031074998</td><td class="n">71</td><td class="n">1</td><td class="n">749.50</td><td class="n">2,115,089.00</td></tr><tr><td>8888888888</td><td>doctor</td><td>00046110481</td><td class="n">64</td><td class="n">1</td><td class="n">1.30</td><td class="n">3,433.30</td></tr><tr><td>8888888888</td><td>doctor</td><td>00054027225</td><td class="n">81</td><td class="n">0</td><td class="n">884.60</td><td class="n">3,295,577.30</td></tr><tr><td>8888888888</td><td>doctor</td><td>00078017705</td><td class="n">67</td><td class="n">0</td><td class="n">0.30</td><td class="n">959.25</td></tr><tr><td>8888888888</td><td>doctor</td><td>00093752910</td><td class="n">73</td><td class="n">0</td><td class="n">715.20</td><td class="n">2,052,981.60</td></tr><tr><td>8888888888</td><td>doctor</td><td>49884024302</td><td class="n">68</td><td class="n">0</td><td class="n">2.10</td><td class="n">5,329.80</td></tr><tr><td>8888888888</td><td>doctor</td><td>55154445200</td><td class="n">74</td><td class="n">1</td><td class="n">884.60</td><td class="n">3,150,502.90</td></tr><tr><td>8888888888</td><td>doctor</td><td>63323036410</td><td class="n">69</td><td class="n">2</td><td class="n">884.60</td><td class="n">2,805,951.20</td></tr><tr><td>8901234567</td><td>doctor</td><td>00002323401</td><td class="n">151</td><td class="n">2</td><td class="n">2.90</td><td class="n">20,165.15</td></tr><tr><td>8901234567</td><td>doctor</td><td>00015066812</td><td class="n">148</td><td class="n">0</td><td class="n">1.30</td><td class="n">8,346.00</td></tr><tr><td>8901234567</td><td>doctor</td><td>00031074998</td><td class="n">137</td><td class="n">1</td><td class="n">2.10</td><td class="n">11,933.25</td></tr><tr><td>8901234567</td><td>doctor</td><td>00046110481</td><td class="n">151</td><td class="n">0</td><td class="n">0.30</td><td class="n">1,714.80</td></tr><tr><td>8901234567</td><td>doctor</td><td>00054027225</td><td class="n">158</td><td class="n">1</td><td class="n">676.10</td><td class="n">4,039,697.50</td></tr><tr><td>8901234567</td><td>doctor</td><td>00078017705</td><td class="n">151</td><td class="n">2</td><td class="n">715.20</td><td class="n">4,881,597.60</td></tr><tr><td>8901234567</td><td>doctor</td><td>00093752910</td><td class="n">156</td><td class="n">3</td><td class="n">749.50</td><td class="n">4,702,737.75</td></tr><tr><td>8901234567</td><td>doctor</td><td>49884024302</td><td class="n">175</td><td class="n">0</td><td class="n">715.20</td><td class="n">5,440,168.80</td></tr><tr><td>8901234567</td><td>doctor</td><td>55154445200</td><td class="n">151</td><td class="n">3</td><td class="n">2.10</td><td class="n">11,657.10</td></tr><tr><td>8901234567</td><td>doctor</td><td>63323036410</td><td class="n">147</td><td class="n">4</td><td class="n">2.10</td><td class="n">11,485.95</td></tr><tr><td>9999999999</td><td>saint</td><td>00002323401</td><td class="n">151</td><td class="n">1</td><td class="n">0.30</td><td class="n">2,117.40</td></tr><tr><td>9999999999</td><td>saint</td><td>00015066812</td><td class="n">164</td><td class="n">3</td><td class="n">676.10</td><td class="n">4,406,143.70</td></tr><tr><td>9999999999</td><td>saint</td><td>00031074998</td><td class="n">165</td><td class="n">0</td><td class="n">1.30</td><td class="n">10,166.65</td></tr><tr><td>9999999999</td><td>saint</td><td>00046110481</td><td class="n">142</td><td class="n">1</td><td class="n">0.30</td><td class="n">1,795.35</td></tr><tr><td>9999999999</td><td>saint</td><td>00054027225</td><td class="n">152</td><td class="n">2</td><td class="n">884.60</td><td class="n">4,995,778.50</td></tr><tr><td>9999999999</td><td>saint</td><td>00078017705</td><td class="n">157</td><td class="n">0</td><td class="n">1.30</td><td class="n">7,776.60</td></tr><tr><td>9999999999</td><td>saint</td><td>00093752910</td><td class="n">153</td><td class="n">2</td><td class="n">2.10</td><td class="n">13,583.85</td></tr><tr><td>9999999999</td><td>saint</td><td>49884024302</td><td class="n">179</td><td class="n">3</td><td class="n">1.30</td><td class="n">9,109.10</td></tr><tr><td>9999999999</td><td>saint</td><td>55154445200</td><td class="n">170</td><td class="n">1</td><td class="n">2.90</td><td class="n">19,483.65</td></tr><tr><td>9999999999</td><td>saint</td><td>63323036410</td><td class="n">170</td><td class="n">1</td><td class="n">884.60</td><td class="n">6,387,696.60</td></tr></tbody></table></div></details>
+<h2 id="goal3">Goal 3 · Cheapest chains per drug</h2><p class="note">The chains with the lowest average unit price for each drug, cheapest first.</p><div class="wrap"><table class=""><thead><tr><th>Drug (NDC)</th><th>#1 chain</th><th class="n">Avg unit price</th><th>#2 chain</th><th class="n">Avg unit price</th></tr></thead><tbody><tr><td>00002323401</td><td><b>saint</b></td><td class="n">1.79</td><td><b>health</b></td><td class="n">293.58</td></tr><tr><td>00015066812</td><td><b>saint</b></td><td class="n">110.09</td><td><b>doctor</b></td><td class="n">170.97</td></tr><tr><td>00031074998</td><td><b>health</b></td><td class="n">149.57</td><td><b>doctor</b></td><td class="n">169.25</td></tr><tr><td>00046110481</td><td><b>saint</b></td><td class="n">208.69</td><td><b>health</b></td><td class="n">245.84</td></tr><tr><td>00054027225</td><td><b>doctor</b></td><td class="n">410.21</td><td><b>health</b></td><td class="n">529.22</td></tr><tr><td>00078017705</td><td><b>saint</b></td><td class="n">77.44</td><td><b>doctor</b></td><td class="n">402.77</td></tr><tr><td>00093752910</td><td><b>saint</b></td><td class="n">217.76</td><td><b>health</b></td><td class="n">314.39</td></tr><tr><td>49884024302</td><td><b>saint</b></td><td class="n">81.95</td><td><b>doctor</b></td><td class="n">258.32</td></tr><tr><td>55154445200</td><td><b>saint</b></td><td class="n">66.56</td><td><b>health</b></td><td class="n">322.74</td></tr><tr><td>63323036410</td><td><b>health</b></td><td class="n">158.96</td><td><b>doctor</b></td><td class="n">448.94</td></tr></tbody></table></div>
+<h2 id="goal4">Goal 4 · Most common quantities per drug</h2><p class="note">Most frequently prescribed quantities, most common first (reverted claims included).</p><div class="wrap"><table class=""><thead><tr><th>Drug (NDC)</th><th class="n">#1</th><th class="n">#2</th><th class="n">#3</th><th class="n">#4</th><th class="n">#5</th></tr></thead><tbody><tr><td>00002323401</td><td class="n">15</td><td class="n">8.5</td><td class="n">180</td><td class="n">10</td><td class="n">1</td></tr><tr><td>00015066812</td><td class="n">1</td><td class="n">45</td><td class="n">8.5</td><td class="n">30</td><td class="n">15</td></tr><tr><td>00031074998</td><td class="n">180</td><td class="n">8.5</td><td class="n">2</td><td class="n">45</td><td class="n">15</td></tr><tr><td>00046110481</td><td class="n">8.5</td><td class="n">10</td><td class="n">90</td><td class="n">180</td><td class="n">30</td></tr><tr><td>00054027225</td><td class="n">180</td><td class="n">30</td><td class="n">1</td><td class="n">2</td><td class="n">10</td></tr><tr><td>00078017705</td><td class="n">1</td><td class="n">15</td><td class="n">90</td><td class="n">10</td><td class="n">180</td></tr><tr><td>00093752910</td><td class="n">30</td><td class="n">45</td><td class="n">2</td><td class="n">10</td><td class="n">15</td></tr><tr><td>49884024302</td><td class="n">1</td><td class="n">15</td><td class="n">45</td><td class="n">8.5</td><td class="n">2</td></tr><tr><td>55154445200</td><td class="n">10</td><td class="n">15</td><td class="n">1</td><td class="n">30</td><td class="n">45</td></tr><tr><td>63323036410</td><td class="n">1</td><td class="n">90</td><td class="n">2</td><td class="n">10</td><td class="n">180</td></tr></tbody></table></div>
+<h2 id="extra">Additional metrics</h2><p class="note">Not required by the exercise; aimed at spotting pharmacies that perform poorly.</p><h3>Revert rate by pharmacy</h3><div class="wrap"><table class="bars"><thead><tr><th>Pharmacy (chain)</th><th></th><th class="n">Revert rate</th><th class="n">Reverted / fills</th></tr></thead><tbody><tr><td>4444444444 <span class='muted'>(health)</span></td><td><div class="bar"><div style="width:100.0%"></div></div></td><td class="n">1.62%</td><td class="n">20 / 1,236</td></tr><tr><td>7890123456 <span class='muted'>(doctor)</span></td><td><div class="bar"><div style="width:80.9%"></div></div></td><td class="n">1.31%</td><td class="n">16 / 1,224</td></tr><tr><td>3333333333 <span class='muted'>(saint)</span></td><td><div class="bar"><div style="width:79.6%"></div></div></td><td class="n">1.29%</td><td class="n">16 / 1,238</td></tr><tr><td>0123456789 <span class='muted'>(saint)</span></td><td><div class="bar"><div style="width:74.1%"></div></div></td><td class="n">1.20%</td><td class="n">19 / 1,578</td></tr><tr><td>3456789012 <span class='muted'>(saint)</span></td><td><div class="bar"><div style="width:74.1%"></div></div></td><td class="n">1.20%</td><td class="n">39 / 3,250</td></tr><tr><td>1111111111 <span class='muted'>(health)</span></td><td><div class="bar"><div style="width:72.2%"></div></div></td><td class="n">1.17%</td><td class="n">12 / 1,029</td></tr><tr><td>5678901234 <span class='muted'>(doctor)</span></td><td><div class="bar"><div style="width:72.2%"></div></div></td><td class="n">1.17%</td><td class="n">11 / 938</td></tr><tr><td>5555555555 <span class='muted'>(doctor)</span></td><td><div class="bar"><div style="width:71.0%"></div></div></td><td class="n">1.15%</td><td class="n">21 / 1,824</td></tr><tr><td>6666666666 <span class='muted'>(saint)</span></td><td><div class="bar"><div style="width:69.1%"></div></div></td><td class="n">1.12%</td><td class="n">14 / 1,248</td></tr><tr><td>4567890123 <span class='muted'>(health)</span></td><td><div class="bar"><div style="width:67.3%"></div></div></td><td class="n">1.09%</td><td class="n">16 / 1,464</td></tr><tr><td>7777777777 <span class='muted'>(health)</span></td><td><div class="bar"><div style="width:64.8%"></div></div></td><td class="n">1.05%</td><td class="n">10 / 952</td></tr><tr><td>8901234567 <span class='muted'>(doctor)</span></td><td><div class="bar"><div style="width:64.8%"></div></div></td><td class="n">1.05%</td><td class="n">16 / 1,525</td></tr><tr><td>1234567890 <span class='muted'>(health)</span></td><td><div class="bar"><div style="width:63.6%"></div></div></td><td class="n">1.03%</td><td class="n">13 / 1,262</td></tr><tr><td>2222222222 <span class='muted'>(doctor)</span></td><td><div class="bar"><div style="width:56.8%"></div></div></td><td class="n">0.92%</td><td class="n">8 / 874</td></tr><tr><td>0987654321 <span class='muted'>(saint)</span></td><td><div class="bar"><div style="width:53.7%"></div></div></td><td class="n">0.87%</td><td class="n">9 / 1,033</td></tr><tr><td>9999999999 <span class='muted'>(saint)</span></td><td><div class="bar"><div style="width:53.7%"></div></div></td><td class="n">0.87%</td><td class="n">14 / 1,603</td></tr><tr><td>8888888888 <span class='muted'>(doctor)</span></td><td><div class="bar"><div style="width:52.5%"></div></div></td><td class="n">0.85%</td><td class="n">6 / 710</td></tr></tbody></table></div><h3>Revert rate by chain</h3><div class="wrap"><table class=""><thead><tr><th>Chain</th><th class="n">Fills</th><th class="n">Reverted</th><th class="n">Revert rate</th></tr></thead><tbody><tr><td><b>doctor</b></td><td class="n">7,095</td><td class="n">78</td><td class="n">1.10%</td></tr><tr><td><b>health</b></td><td class="n">5,943</td><td class="n">71</td><td class="n">1.19%</td></tr><tr><td><b>saint</b></td><td class="n">9,950</td><td class="n">111</td><td class="n">1.12%</td></tr></tbody></table></div><h3>Price spread per drug</h3><p class="note">Cheapest and most expensive pharmacy by average unit price, and how many times more the most expensive one charges.</p><div class="wrap"><table class=""><thead><tr><th>Drug (NDC)</th><th class="n">Pharmacies</th><th>Cheapest</th><th class="n">Avg</th><th>Most expensive</th><th class="n">Avg</th><th class="n">Spread</th></tr></thead><tbody><tr><td>00002323401</td><td class="n">17</td><td>5555555555 <span class='muted'>(doctor)</span></td><td class="n">0.30</td><td>1234567890 <span class='muted'>(health)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>00015066812</td><td class="n">17</td><td>0123456789 <span class='muted'>(saint)</span></td><td class="n">0.30</td><td>7777777777 <span class='muted'>(health)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>00031074998</td><td class="n">17</td><td>3456789012 <span class='muted'>(saint)</span></td><td class="n">0.30</td><td>1111111111 <span class='muted'>(health)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>00046110481</td><td class="n">17</td><td>8901234567 <span class='muted'>(doctor)</span></td><td class="n">0.30</td><td>6666666666 <span class='muted'>(saint)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>00054027225</td><td class="n">17</td><td>4444444444 <span class='muted'>(health)</span></td><td class="n">0.30</td><td>3333333333 <span class='muted'>(saint)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>00078017705</td><td class="n">17</td><td>2222222222 <span class='muted'>(doctor)</span></td><td class="n">0.30</td><td>4444444444 <span class='muted'>(health)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>00093752910</td><td class="n">17</td><td>1111111111 <span class='muted'>(health)</span></td><td class="n">0.30</td><td>0987654321 <span class='muted'>(saint)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>49884024302</td><td class="n">17</td><td>1234567890 <span class='muted'>(health)</span></td><td class="n">0.30</td><td>4444444444 <span class='muted'>(health)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>55154445200</td><td class="n">17</td><td>1111111111 <span class='muted'>(health)</span></td><td class="n">0.30</td><td>4567890123 <span class='muted'>(health)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr><tr><td>63323036410</td><td class="n">17</td><td>0987654321 <span class='muted'>(saint)</span></td><td class="n">0.30</td><td>2222222222 <span class='muted'>(doctor)</span></td><td class="n">884.60</td><td class="n">2,948.7×</td></tr></tbody></table></div><h3>Time from claim to revert</h3><div class="kpis"><div class="kpi"><div class="v">3.0 h</div><div class="l">median time to revert</div></div><div class="kpi"><div class="v">-2,911.1 h</div><div class="l">shortest (negative = before the claim)</div></div><div class="kpi"><div class="v">2,891.4 h</div><div class="l">longest (≈ 120 days)</div></div><div class="kpi"><div class="v">1</div><div class="l">reverts stamped before their claim</div></div></div>
+<footer><b>Run settings</b><ul><li>pharmacies: data/pharmacies</li><li>claims: data/claims</li><li>reverts: data/reverts</li><li>average unit price method: claim</li></ul></footer>
+</main>
+</body>
+</html>

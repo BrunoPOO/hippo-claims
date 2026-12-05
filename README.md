@@ -12,6 +12,10 @@ Reads pharmacies, claim events and revert events, cleans them, and produces:
 | Every rejected record, with a reason | `rejected_records.jsonl` |
 | **Everything above as one readable page** | **`report.html`** |
 
+**To see the results without running anything,** look in
+[`sample_output/`](sample_output/). It holds every output file produced from
+the provided data. Download `report.html` and open it in a browser.
+
 Pure Python 3.11+, **standard library only** (no pandas, Spark, etc.) for
 all four goals. `pytest` is only needed to run the tests.
 
@@ -24,6 +28,13 @@ python -m claims_analytics \
     --reverts data/reverts \
     --output-dir output
 ```
+
+(The README's other examples use `output/`, which git ignores; `sample_output/`
+is a committed copy of a run.)
+
+No installation is needed: run it from the repository root. To install it
+as a command instead, run `pip install .`, then use `claims-analytics` with the
+same arguments.
 
 Each of `--pharmacies`, `--claims` and `--reverts` takes **one or more
 directories**. All `*.json` files are read (and `*.csv` for pharmacies).

@@ -1,0 +1,302 @@
+{
+    "revert_rate_by_pharmacy": [
+        {
+            "npi": "0123456789",
+            "chain": "saint",
+            "fills": 1578,
+            "reverted": 19,
+            "revert_rate": 0.012
+        },
+        {
+            "npi": "0987654321",
+            "chain": "saint",
+            "fills": 1033,
+            "reverted": 9,
+            "revert_rate": 0.0087
+        },
+        {
+            "npi": "1111111111",
+            "chain": "health",
+            "fills": 1029,
+            "reverted": 12,
+            "revert_rate": 0.0117
+        },
+        {
+            "npi": "1234567890",
+            "chain": "health",
+            "fills": 1262,
+            "reverted": 13,
+            "revert_rate": 0.0103
+        },
+        {
+            "npi": "2222222222",
+            "chain": "doctor",
+            "fills": 874,
+            "reverted": 8,
+            "revert_rate": 0.0092
+        },
+        {
+            "npi": "3333333333",
+            "chain": "saint",
+            "fills": 1238,
+            "reverted": 16,
+            "revert_rate": 0.0129
+        },
+        {
+            "npi": "3456789012",
+            "chain": "saint",
+            "fills": 3250,
+            "reverted": 39,
+            "revert_rate": 0.012
+        },
+        {
+            "npi": "4444444444",
+            "chain": "health",
+            "fills": 1236,
+            "reverted": 20,
+            "revert_rate": 0.0162
+        },
+        {
+            "npi": "4567890123",
+            "chain": "health",
+            "fills": 1464,
+            "reverted": 16,
+            "revert_rate": 0.0109
+        },
+        {
+            "npi": "5555555555",
+            "chain": "doctor",
+            "fills": 1824,
+            "reverted": 21,
+            "revert_rate": 0.0115
+        },
+        {
+            "npi": "5678901234",
+            "chain": "doctor",
+            "fills": 938,
+            "reverted": 11,
+            "revert_rate": 0.0117
+        },
+        {
+            "npi": "6666666666",
+            "chain": "saint",
+            "fills": 1248,
+            "reverted": 14,
+            "revert_rate": 0.0112
+        },
+        {
+            "npi": "7777777777",
+            "chain": "health",
+            "fills": 952,
+            "reverted": 10,
+            "revert_rate": 0.0105
+        },
+        {
+            "npi": "7890123456",
+            "chain": "doctor",
+            "fills": 1224,
+            "reverted": 16,
+            "revert_rate": 0.0131
+        },
+        {
+            "npi": "8888888888",
+            "chain": "doctor",
+            "fills": 710,
+            "reverted": 6,
+            "revert_rate": 0.0085
+        },
+        {
+            "npi": "8901234567",
+            "chain": "doctor",
+            "fills": 1525,
+            "reverted": 16,
+            "revert_rate": 0.0105
+        },
+        {
+            "npi": "9999999999",
+            "chain": "saint",
+            "fills": 1603,
+            "reverted": 14,
+            "revert_rate": 0.0087
+        }
+    ],
+    "revert_rate_by_chain": [
+        {
+            "chain": "doctor",
+            "fills": 7095,
+            "reverted": 78,
+            "revert_rate": 0.011
+        },
+        {
+            "chain": "health",
+            "fills": 5943,
+            "reverted": 71,
+            "revert_rate": 0.0119
+        },
+        {
+            "chain": "saint",
+            "fills": 9950,
+            "reverted": 111,
+            "revert_rate": 0.0112
+        }
+    ],
+    "price_spread_by_ndc": [
+        {
+            "ndc": "00002323401",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "5555555555",
+                "chain": "doctor",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "1234567890",
+                "chain": "health",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "00015066812",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "0123456789",
+                "chain": "saint",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "7777777777",
+                "chain": "health",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "00031074998",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "3456789012",
+                "chain": "saint",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "1111111111",
+                "chain": "health",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "00046110481",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "8901234567",
+                "chain": "doctor",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "6666666666",
+                "chain": "saint",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "00054027225",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "4444444444",
+                "chain": "health",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "3333333333",
+                "chain": "saint",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "00078017705",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "2222222222",
+                "chain": "doctor",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "4444444444",
+                "chain": "health",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "00093752910",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "1111111111",
+                "chain": "health",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "0987654321",
+                "chain": "saint",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "49884024302",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "1234567890",
+                "chain": "health",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "4444444444",
+                "chain": "health",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "55154445200",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "1111111111",
+                "chain": "health",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "4567890123",
+                "chain": "health",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        },
+        {
+            "ndc": "63323036410",
+            "pharmacies": 17,
+            "cheapest": {
+                "npi": "0987654321",
+                "chain": "saint",
+                "avg_price": 0.3
+            },
+            "most_expensive": {
+                "npi": "2222222222",
+                "chain": "doctor",
+                "avg_price": 884.6
+            },
+            "spread_ratio": 2948.7
+        }
+    ],
+    "revert_delay": {
+        "reverts": 260,
+        "min_hours": -2911.1,
+        "median_hours": 3.0,
+        "max_hours": 2891.4,
+        "negative": 1
+    }
+}

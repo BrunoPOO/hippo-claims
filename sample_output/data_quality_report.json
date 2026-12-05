@@ -1,0 +1,29 @@
+{
+    "unreadable_files": [],
+    "pharmacies": {
+        "valid": 17,
+        "rejected": {},
+        "duplicate_rows": 0,
+        "conflicting_chain_for_npi": 0
+    },
+    "claims": {
+        "valid_records": 27073,
+        "rejected": {
+            "missing_quantity": 2,
+            "non_positive_quantity": 1
+        },
+        "filtered_unknown_pharmacy": 4085,
+        "duplicate_ids": 0,
+        "kept": 22988,
+        "reverted": 260
+    },
+    "reverts": {
+        "valid_records": 308,
+        "rejected": {},
+        "duplicate_ids": 3,
+        "for_filtered_claims": 45,
+        "orphans": 0,
+        "repeat_for_same_claim": 0,
+        "timestamp_before_claim": 1
+    }
+}

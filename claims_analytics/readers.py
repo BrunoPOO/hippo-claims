@@ -68,7 +68,7 @@ def _parse_file(path: Path, validate: Callable) -> FileResult:
     for i, raw in enumerate(rows):
         out = validate(raw)
         if isinstance(out, str):
-            result.rejections.append(Rejection(str(path), i, out, raw))
+            result.rejections.append(Rejection(result.path, i, out, raw))
         else:
             result.records.append(out)
     return result
